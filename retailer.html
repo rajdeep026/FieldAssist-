@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FieldAssist — Mahadev General Store</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#1557C0;--blue-dark:#0A3D8F;--blue-mid:#1E6FE6;--blue-light:#E8F0FD;--blue-pale:#F0F5FF;
+  --white:#fff;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-400:#94A3B8;--gray-600:#475569;--gray-800:#1E293B;
+  --green:#15803D;--green-bg:#F0FDF4;
+  --red:#DC2626;--red-bg:#FEF2F2;
+  --orange:#C2410C;--orange-bg:#FFF7ED;--orange-border:#FED7AA;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+}
+html,body{background:var(--gray-100);font-family:var(--font);-webkit-font-smoothing:antialiased}
+.app{max-width:390px;min-height:100vh;margin:0 auto;background:var(--gray-50);display:flex;flex-direction:column;position:relative}
+
+/* HEADER */
+.header{background:var(--blue);padding:12px 16px 0;flex-shrink:0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.05);top:-70px;right:-40px}
+.header-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;position:relative;z-index:2}
+.back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back-btn svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.header-info{flex:1}
+.store-name{font-size:15px;font-weight:600;color:white;letter-spacing:-0.2px}
+.store-meta{font-size:11px;color:rgba(255,255,255,0.65);margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.seg-pill{background:rgba(255,255,255,0.2);color:white;font-size:9px;font-weight:600;padding:2px 6px;border-radius:20px}
+.type-pill{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);font-size:9px;padding:2px 6px;border-radius:20px}
+
+/* TARGET BAR — compact */
+.target-bar{background:rgba(255,255,255,0.1);border-radius:10px 10px 0 0;padding:10px 14px 12px;margin-top:4px;position:relative;z-index:2}
+.target-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.t-left{display:flex;align-items:baseline;gap:4px}
+.t-label{font-size:10px;color:rgba(255,255,255,0.55);margin-right:2px}
+.t-sold{font-size:15px;font-weight:600;color:white;font-family:var(--mono)}
+.t-of{font-size:10px;color:rgba(255,255,255,0.45)}
+.t-target{font-size:11px;color:rgba(255,255,255,0.65);font-family:var(--mono)}
+.t-pct{font-size:15px;font-weight:600;color:white;font-family:var(--mono)}
+.t-pct-label{font-size:10px;color:rgba(255,255,255,0.55)}
+.progress-track{height:4px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#34D399,#10B981)}
+
+/* SCROLL */
+.scroll{padding:10px 12px 90px}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);margin-bottom:8px;overflow:hidden}
+
+/* INSIGHT + OFFER TRIGGER ROWS */
+.trigger-row{padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background 0.15s}
+.trigger-row:active{background:var(--gray-50)}
+.trigger-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.ti-blue{background:var(--blue-pale)}
+.ti-orange{background:var(--orange-bg)}
+.trigger-content{flex:1}
+.trigger-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.trigger-sub{font-size:11px;color:var(--gray-400);margin-top:1px}
+.trigger-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;flex-shrink:0}
+.tb-blue{background:var(--blue);color:white}
+.tb-orange{background:#EA580C;color:white}
+.trigger-arrow{width:18px;height:18px;stroke:var(--gray-400);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* DATA GRID — compact 3 col */
+.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px}
+.dc{background:var(--gray-50);border-radius:7px;padding:7px 8px;border:1px solid var(--gray-100)}
+.dc.full{grid-column:1/-1}
+.dc.half{grid-column:span 2}
+.dc-l{font-size:9px;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:2px}
+.dc-v{font-size:12px;font-weight:600;color:var(--gray-800);line-height:1.2}
+.dc-v.green{color:var(--green)}
+.dc-v.red{color:var(--red)}
+.dc-s{font-size:9px;color:var(--gray-400);margin-top:1px}
+/* TINTED GRID ITEMS */
+.dc.dc-blue { background: #F0F9FF; border-color: #E0F2FE; }
+.dc.dc-blue .dc-l { color: #0284C7; }
+.dc.dc-blue .dc-v { color: #0369A1; }
+
+.dc.dc-green { background: #F0FDF4; border-color: #DCFCE7; }
+.dc.dc-green .dc-l { color: #16A34A; }
+.dc.dc-green .dc-v { color: #15803D; }
+
+.dc.dc-orange { background: #FFF7ED; border-color: #FFEDD5; }
+.dc.dc-orange .dc-l { color: #EA580C; }
+.dc.dc-orange .dc-v { color: #C2410C; }
+
+.dc.dc-purple { background: #F5F3FF; border-color: #EDE9FE; }
+.dc.dc-purple .dc-l { color: #7C3AED; }
+.dc.dc-purple .dc-v { color: #6D28D9; }
+
+.dc.dc-teal { background: #F0FDFA; border-color: #CCFBF1; }
+.dc.dc-teal .dc-l { color: #0D9488; }
+.dc.dc-teal .dc-v { color: #0F766E; }
+
+.dc.dc-slate { background: #F8FAFC; border-color: #E2E8F0; }
+.dc.dc-slate .dc-l { color: #475569; }
+.dc.dc-slate .dc-v { color: #334155; }
+
+
+/* CREDIT BAR */
+.cbar-wrap{padding:0 10px 8px}
+.cbar-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--gray-400);margin-bottom:3px}
+.cbar-track{height:4px;background:var(--gray-200);border-radius:2px;overflow:hidden}
+.cbar-fill{height:100%;border-radius:2px;background:#22C55E}
+
+/* VISIT NOTE — inline compact */
+.note-inline{margin:0 10px 8px;padding:8px 10px;background:var(--blue-pale);border-radius:7px;border:1px solid var(--blue-light)}
+.ni-label{font-size:9px;font-weight:500;color:var(--blue);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px}
+.ni-text{font-size:11px;color:var(--gray-600);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ni-date{font-size:9px;color:var(--gray-400);margin-top:3px}
+
+/* LAST ORDER CTA */
+.lo-cta{margin:0 10px 10px;padding:8px 10px;background:var(--white);border-radius:7px;border:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.lo-left .lo-val{font-size:12px;font-weight:600;color:var(--gray-800)}
+.lo-left .lo-meta{font-size:10px;color:var(--gray-400);margin-top:1px}
+.lo-arr{width:24px;height:24px;background:var(--blue-light);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lo-arr svg{width:12px;height:12px;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* PHOTO SECTION */
+.photo-row{display:flex;gap:8px;padding:10px;align-items:flex-start}
+.photo-thumb{width:72px;height:60px;border-radius:8px;background:var(--gray-100);border:1px solid var(--gray-200);overflow:hidden;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center}
+.photo-thumb svg{width:18px;height:18px;stroke:var(--gray-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.photo-date-tag{position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,0.5);color:white;font-size:8px;padding:1px 4px;border-radius:3px}
+.photo-right{flex:1}
+
+/* OPT SCORE inline */
+.opt-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.opt-mini{width:36px;height:36px;flex-shrink:0;position:relative}
+.opt-mini svg{width:36px;height:36px;transform:rotate(-90deg)}
+.opt-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--green)}
+.opt-info .opt-t{font-size:11px;font-weight:500;color:var(--gray-800)}
+.opt-info .opt-s{font-size:10px;color:var(--gray-400);margin-top:1px}
+.opt-badge{font-size:9px;background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:20px;font-weight:500;display:inline-block;margin-top:3px}
+
+/* SUGGESTIONS compact */
+.sug-list{padding:0 10px 8px}
+.sug-item{display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:1px solid var(--gray-100)}
+.sug-item:last-child{border-bottom:none}
+.sug-icon{font-size:12px;flex-shrink:0;margin-top:1px}
+.sug-text{font-size:11px;color:var(--gray-600);line-height:1.4}
+
+.upload-btn{width:calc(100% - 20px);margin:0 10px 10px;padding:8px;background:var(--white);color:var(--blue);border:1.5px dashed var(--blue-mid);border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--font)}
+.upload-btn svg{width:12px;height:12px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.sec-label{font-size:9px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;margin-top:2px}
+
+/* BOTTOM CTA */
+.bottom-cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;background:var(--white);border-top:1px solid var(--gray-200);padding:10px 12px;display:flex;gap:8px;z-index:30}
+.btn-order{flex:1;padding:12px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-order svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-resched{padding:12px 14px;background:var(--white);color:var(--gray-600);border:1px solid var(--gray-200);border-radius:var(--r-md);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-resched svg{width:13px;height:13px;stroke:var(--gray-600);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── POPUP OVERLAY 80% ── */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:60;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.popup-overlay.open{display:flex}
+.popup-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.popup-handle-row{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.popup-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px}
+.popup-close{width:28px;height:28px;background:var(--gray-100);border-radius:50%;border:none;cursor:pointer;font-size:15px;color:var(--gray-600);display:flex;align-items:center;justify-content:center}
+.popup-header{padding:10px 16px 12px;border-bottom:1px solid var(--gray-100);flex-shrink:0}
+.popup-header-title{font-size:15px;font-weight:600;color:var(--gray-800);display:flex;align-items:center;gap:8px}
+.popup-header-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+.popup-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.popup-body::-webkit-scrollbar{display:none}
+
+/* INSIGHT ITEM in popup */
+.p-insight-item{border-bottom:1px solid var(--gray-100);cursor:pointer}
+.p-insight-item:last-child{border-bottom:none}
+.p-insight-collapsed{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pd-red{background:var(--red)}
+.pd-green{background:var(--green)}
+.pd-yellow{background:#EAB308}
+.pd-blue{background:var(--blue)}
+.pd-orange{background:#EA580C}
+.p-insight-title{font-size:13px;font-weight:500;color:var(--gray-800);flex:1;line-height:1.3}
+.p-chev{width:16px;height:16px;stroke:var(--gray-400);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 0.2s;flex-shrink:0}
+.p-chev.open{transform:rotate(180deg)}
+.p-insight-body{display:none;padding:0 16px 14px;animation:fadeIn 0.2s ease}
+.p-insight-body.open{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.p-detail{font-size:12px;color:var(--gray-600);line-height:1.6;margin-bottom:8px;padding:8px 10px;background:var(--gray-50);border-radius:7px}
+.p-script{padding:9px 12px;background:var(--blue-pale);border-radius:7px;border-left:3px solid var(--blue);font-size:12px;color:var(--blue-dark);font-style:italic;line-height:1.5}
+
+/* OFFER ITEM in popup */
+.p-offer-item{border-bottom:1px solid var(--gray-100);cursor:pointer}
+.p-offer-item:last-child{border-bottom:none}
+.p-offer-collapsed{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.p-offer-emoji{font-size:16px;flex-shrink:0}
+.p-offer-title{font-size:13px;font-weight:500;color:var(--gray-800);flex:1;line-height:1.3}
+.p-offer-chev{width:16px;height:16px;stroke:var(--gray-400);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 0.2s;flex-shrink:0}
+.p-offer-chev.open{transform:rotate(180deg)}
+.p-offer-body{display:none;padding:0 16px 14px;animation:fadeIn 0.2s ease}
+.p-offer-body.open{display:block}
+.p-offer-detail{font-size:12px;color:var(--gray-600);line-height:1.6;margin-bottom:8px;padding:8px 10px;background:#FFFBF5;border-radius:7px}
+.p-offer-script{padding:9px 12px;background:var(--orange-bg);border-radius:7px;border-left:3px solid #EA580C;font-size:12px;color:var(--orange);font-style:italic;line-height:1.5}
+.popup-section-label{padding:10px 16px 4px;font-size:10px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px}
+
+/* RESCHEDULE BOTTOM SHEET — matches route.html */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:70;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.25s ease}
+.modal-handle-row{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px}
+.modal-close-btn{width:28px;height:28px;background:var(--gray-100);border-radius:50%;border:none;cursor:pointer;font-size:15px;color:var(--gray-600);display:flex;align-items:center;justify-content:center;font-family:var(--font);flex-shrink:0}
+.modal-content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 16px}
+.modal-content::-webkit-scrollbar{display:none}
+.modal-footer{flex-shrink:0;padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--gray-200);background:var(--white)}
+.rsc-store-row{font-size:14px;font-weight:600;color:var(--gray-800);display:flex;align-items:center;gap:7px;margin-bottom:16px}
+.rsc-store-row svg{stroke:var(--blue);flex-shrink:0}
+.rsc-label{font-size:10px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px}
+.rsc-date-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:0}
+.rsc-date-chip{padding:7px 14px;border-radius:20px;border:1.5px solid var(--gray-200);font-size:12px;font-weight:500;color:var(--gray-600);cursor:pointer;font-family:var(--font);background:var(--white);transition:all 0.15s}
+.rsc-date-chip.selected{background:var(--blue-light);border-color:var(--blue-mid);color:var(--blue)}
+.rsc-pill-grid{display:flex;flex-wrap:wrap;gap:8px}
+.rsc-pill{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:20px;border:1.5px solid var(--gray-200);background:var(--white);font-size:12px;font-weight:500;color:var(--gray-700);cursor:pointer;transition:all 0.15s;user-select:none;flex:1 1 calc(50% - 4px);max-width:calc(50% - 4px);line-height:1.3}
+.rsc-pill span{font-size:14px;line-height:1}
+.rsc-pill.selected{border-color:var(--blue);background:var(--blue-pale);color:var(--blue)}
+.rsc-note-wrap{position:relative}
+.rsc-textarea{width:100%;min-height:72px;padding:10px 42px 10px 12px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:12px;color:var(--gray-800);font-family:var(--font);resize:none;outline:none;background:var(--white);line-height:1.6}
+.rsc-textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(30,111,230,0.08)}
+.rsc-textarea::placeholder{color:var(--gray-400)}
+.rsc-mic-btn{position:absolute;bottom:10px;right:10px;width:28px;height:28px;background:var(--blue-light);border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rsc-mic-btn svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rsc-mic-btn.active{background:var(--red-bg);animation:rscPulse 1s infinite}
+.rsc-mic-btn.active svg{stroke:var(--red)}
+@keyframes rscPulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.rsc-confirm-btn{width:100%;padding:13px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.rsc-confirm-btn:active{background:var(--blue-dark)}
+
+/* ═══════ OPTIMIZATION POPUP ═══════ */
+.opt-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:80;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.opt-overlay.open{display:flex}
+.opt-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.3s cubic-bezier(.22,1,.36,1)}
+.opt-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0}
+.opt-scroll::-webkit-scrollbar{display:none}
+
+/* Opt Header */
+.opt-hdr{background:linear-gradient(135deg,#F0F5FF 0%,#E0E7FF 50%,#F0F5FF 100%);padding:24px 20px 20px;text-align:center;position:relative;overflow:hidden;border-radius:20px 20px 0 0}
+.opt-hdr::before{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(59,130,246,0.08);top:-40px;right:-20px}
+.opt-hdr::after{content:'';position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(59,130,246,0.06);bottom:-20px;left:-10px}
+.oh-row{display:flex;align-items:center;gap:12px;justify-content:center;position:relative;z-index:2}
+.oh-icon{width:48px;height:48px;border-radius:50%;background:#3B82F6;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(59,130,246,0.35);font-size:22px;animation:popIn 0.4s cubic-bezier(.22,1,.36,1) 0.1s both}
+.oh-text{text-align:left}
+.oh-title{font-size:17px;font-weight:600;color:var(--gray-800)}
+.oh-sub{font-size:12px;color:var(--gray-600);margin-top:3px;line-height:1.3}
+.oh-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gray-600);z-index:3}
+
+/* Store Info Row */
+.si-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--gray-100)}
+.si-avatar{width:40px;height:40px;border-radius:10px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.si-info{flex:1}
+.si-name{font-size:13px;font-weight:600;color:var(--gray-800)}
+.si-meta{font-size:10px;color:var(--gray-400);margin-top:2px;display:flex;align-items:center;gap:4px}
+.si-badge{font-size:9px;font-weight:600;padding:2px 6px;border-radius:20px;background:var(--green-bg);color:var(--green)}
+.si-type{font-size:9px;padding:2px 6px;border-radius:20px;background:var(--gray-100);color:var(--gray-600)}
+.si-addr{font-size:10px;color:var(--gray-400);text-align:right;max-width:110px;line-height:1.3}
+
+/* Optimization Section */
+.opt-section{padding:14px 16px}
+.opt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.opt-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.opt-help{font-size:10px;color:var(--gray-400);line-height:1.3;max-width:200px}
+.opt-ring-wrap{display:flex;align-items:center;gap:6px}
+.opt-ring{position:relative;width:42px;height:42px}
+.opt-ring svg{width:42px;height:42px;transform:rotate(-90deg)}
+.opt-ring-bg{fill:none;stroke:var(--gray-100);stroke-width:4}
+.opt-ring-fill{fill:none;stroke:#22C55E;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.opt-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--green)}
+.opt-label{font-size:10px;font-weight:500;color:var(--green)}
+
+/* Photo Upload */
+.photo-section{padding:0 16px 12px}
+.photo-upload-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:10px;border:1px solid var(--gray-100)}
+.pu-left{display:flex;align-items:center;gap:10px}
+.pu-icon{width:32px;height:32px;border-radius:8px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:15px}
+.pu-text .pu-title{font-size:12px;font-weight:600;color:var(--gray-800)}
+.pu-text .pu-sub{font-size:10px;color:var(--gray-400);margin-top:1px}
+.pu-btn{padding:6px 14px;background:var(--white);border:1.5px solid var(--blue);border-radius:8px;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:4px}
+
+/* Photo Placeholder */
+.photo-placeholder{margin:8px 16px 0;padding:16px;border:2px dashed var(--gray-200);border-radius:12px;text-align:center}
+.pp-icon{width:36px;height:36px;border-radius:50%;background:var(--gray-50);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.pp-icon svg{width:18px;height:18px;stroke:var(--gray-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pp-text{font-size:11px;font-weight:500;color:var(--gray-600)}
+.pp-hint{font-size:9px;color:var(--gray-400);margin-top:2px}
+
+/* Optimization Tips */
+.opt-tips{padding:10px 16px}
+.opt-tip{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-100)}
+.opt-tip:last-child{border-bottom:none}
+.ot-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.ot-blue{background:var(--blue-pale)}
+.ot-orange{background:var(--orange-bg)}
+.ot-green{background:var(--green-bg)}
+.ot-text{font-size:11.5px;color:var(--gray-600);line-height:1.4;padding-top:3px}
+
+/* Info Banner */
+.opt-banner{margin:4px 16px 6px;padding:8px 12px;background:var(--blue-pale);border-radius:8px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--blue);font-weight:500}
+.opt-banner svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0}
+
+/* Footer Buttons */
+.success-footer{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid var(--gray-100);flex-shrink:0;background:var(--white)}
+.sf-later{flex:1;padding:13px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:13px;font-weight:600;color:var(--gray-600);cursor:pointer;font-family:var(--font);text-align:center}
+.sf-start{flex:1.3;padding:13px 14px 10px;background:linear-gradient(135deg,#1557C0,#1E6FE6);color:white;border:none;border-radius:var(--r-md);cursor:pointer;font-family:var(--font);text-align:center;box-shadow:0 4px 14px rgba(21,87,192,0.3)}
+.sf-start-main{font-size:13px;font-weight:600}
+.sf-start-sub{font-size:9px;opacity:0.7;margin-top:2px}
+.sf-start.disabled{background:linear-gradient(135deg,#94A3B8,#CBD5E1);box-shadow:none;pointer-events:none;opacity:0.7}
+
+.retake-btn{display:none;margin:6px 16px 0;padding:8px 14px;background:var(--white);border:1.5px solid var(--blue);border-radius:8px;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:var(--font);text-align:center;width:calc(100% - 32px)}
+
+/* 100% Complete State */
+.opt-complete{display:none;padding:20px 16px;text-align:center}
+.opt-complete-ring{width:64px;height:64px;position:relative;margin:0 auto 10px}
+.opt-complete-ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.opt-complete-ring .opt-ring-bg{stroke-width:5}
+.opt-complete-ring .opt-ring-fill{stroke-width:5;stroke:#22C55E}
+.opt-complete-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--green)}
+.opt-complete-title{font-size:15px;font-weight:600;color:var(--gray-800);margin-bottom:4px}
+.opt-complete-sub{font-size:11px;color:var(--gray-400)}
+
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(80px) rotate(360deg);opacity:0}}
+.confetti{position:absolute;width:6px;height:6px;border-radius:1px;animation:confettiFall 1.5s ease forwards}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <button class="back-btn" onclick="window.location.href='route.html'"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="header-info">
+        <div class="store-name">Mahadev General Store</div>
+        <div class="store-meta">
+          <span>📍 Kothrud, Pune</span>
+          <span class="seg-pill">A</span>
+          <span class="type-pill">🏪 High Kirana</span>
+        </div>
+      </div>
+    </div>
+    <div class="target-bar">
+      <div class="target-row">
+        <div class="t-left">
+          <span class="t-label">Target</span>
+          <span class="t-sold">₹2,000</span>
+          <span class="t-of">of</span>
+          <span class="t-target">₹5,800</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:3px">
+          <span class="t-pct">34%</span>
+          <span class="t-pct-label">done</span>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:34%"></div></div>
+    </div>
+  </div>
+
+  <!-- SCROLL -->
+  <div class="scroll">
+
+    <!-- INSIGHT TRIGGER -->
+    <div class="sec-label">Intelligence</div>
+    <div class="card">
+      <div class="trigger-row" onclick="openPopup('insightPopup')">
+        <div class="trigger-icon ti-blue">💡</div>
+        <div class="trigger-content">
+          <div class="trigger-title">Store Insights</div>
+          <div class="trigger-sub" id="mainInsightSub">Maggie overdue · ₹3K potential · Cold drink window</div>
+        </div>
+        <span class="trigger-badge tb-blue" id="mainInsightBadge">4</span>
+        <svg class="trigger-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <!-- OFFER TRIGGER -->
+    <div class="card">
+      <div class="trigger-row" onclick="openPopup('offerPopup')">
+        <div class="trigger-icon ti-orange">🎁</div>
+        <div class="trigger-content">
+          <div class="trigger-title">Active Offers</div>
+          <div class="trigger-sub">Buy 12 juice get 2 free · ₹5K = 10% off next order</div>
+        </div>
+        <span class="trigger-badge tb-orange">2</span>
+        <svg class="trigger-arrow" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <!-- STORE DETAILS -->
+    <div class="sec-label">Store Details</div>
+    <div class="card">
+      <div class="data-grid">
+        <div class="dc dc-blue">
+          <div class="dc-l">Last order</div>
+          <div class="dc-v">₹5,800</div>
+          <div class="dc-s">3 days ago</div>
+        </div>
+        <div class="dc dc-green">
+          <div class="dc-l">Outstanding</div>
+          <div class="dc-v">₹0</div>
+          <div class="dc-s">Clean</div>
+        </div>
+        <div class="dc dc-orange">
+          <div class="dc-l">Credit left</div>
+          <div class="dc-v">₹11,800</div>
+          <div class="dc-s">of ₹15,000</div>
+        </div>
+        <div class="dc dc-purple">
+          <div class="dc-l">Last visit</div>
+          <div class="dc-v">Feb 23</div>
+          <div class="dc-s">3 days ago</div>
+        </div>
+        <div class="dc dc-teal">
+          <div class="dc-l">Revenue/mo</div>
+          <div class="dc-v">₹1.42L</div>
+          <div class="dc-s">↑ trending</div>
+        </div>
+        <div class="dc dc-slate">
+          <div class="dc-l">Visits done</div>
+          <div class="dc-v">24 / 32</div>
+          <div class="dc-s">Weekly</div>
+        </div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-labels"><span>Credit used</span><span>₹3,200 / ₹15,000 · 21%</span></div>
+        <div class="cbar-track"><div class="cbar-fill" style="width:21%"></div></div>
+      </div>
+      <div class="note-inline">
+        <div class="ni-label">Last visit note</div>
+        <div class="ni-text">"Owner asked about summer scheme for juice. Told scheme starts April 1. Interested in stocking up but wants scheme details first."</div>
+        <div class="ni-date">Feb 23 · Ramesh Gaikwad</div>
+      </div>
+      <div class="lo-cta" onclick="openPopup('pastOrderPopup')">
+        <div class="lo-left">
+          <div class="lo-val">₹5,800 · 6 SKUs ordered</div>
+          <div class="lo-meta">Feb 23 · Juice, Biscuits, Noodles</div>
+        </div>
+        <div class="lo-arr"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+      </div>
+    </div>
+
+    <!-- STORE PHOTOS -->
+    <div class="sec-label">Store Photos & Optimisation</div>
+    <div class="card">
+      <div class="photo-row">
+        <div class="photo-thumb">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span class="photo-date-tag">Feb 10</span>
+        </div>
+        <div class="photo-thumb">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span class="photo-date-tag">Feb 10</span>
+        </div>
+        <div class="photo-right">
+          <div class="opt-row">
+            <div class="opt-mini">
+              <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#E2E8F0" stroke-width="3.5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-dasharray="88" stroke-dashoffset="22" stroke-linecap="round"/></svg>
+              <div class="opt-val">75%</div>
+            </div>
+            <div class="opt-info">
+              <div class="opt-t">Optimisation score</div>
+              <div class="opt-s">7 week streak</div>
+              <div class="opt-badge">🏆 1 week → 100 pts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sug-list">
+        <div class="sug-item"><span class="sug-icon">📦</span><span class="sug-text">Move Maggie & biscuits to eye level shelf</span></div>
+        <div class="sug-item"><span class="sug-icon">🧊</span><span class="sug-text">Place chiller near entrance for summer impulse</span></div>
+        <div class="sug-item"><span class="sug-icon">📸</span><span class="sug-text">Upload fresh shelf photo — last one 17 days old</span></div>
+      </div>
+      <button class="upload-btn" onclick="openOptPopup()"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload new store photo</button>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM CTA -->
+  <div class="bottom-cta">
+    <button class="btn-order" onclick="window.location.href='order.html' + window.location.search"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>Take Order</button>
+    <button class="btn-resched" onclick="openReschedule()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Reschedule</button>
+  </div>
+
+  
+  <!-- ═══════ OPTIMIZATION POPUP ═══════ -->
+  <div class="opt-overlay" id="optOverlay">
+    <div class="opt-sheet">
+      <div class="opt-scroll">
+
+        <!-- Header -->
+        <div class="opt-hdr" id="optHeader">
+          <button class="oh-close" onclick="closeOptPopup()">✕</button>
+          <div class="oh-row">
+            <div class="oh-icon">📸</div>
+            <div class="oh-text">
+              <div class="oh-title">Store Optimization</div>
+              <div class="oh-sub">Upload a store front photo to get tailored recommendations and unlock potential.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Store Info -->
+        <div class="si-row">
+          <div class="si-avatar">🏪</div>
+          <div class="si-info">
+            <div class="si-name">Mahadev General Store</div>
+            <div class="si-meta">
+              <span class="si-badge">A</span>
+              <span class="si-type">🏬 High Kirana</span>
+            </div>
+          </div>
+          <div class="si-addr">Shop 4, Kothrud<br>Main Road, Pune</div>
+        </div>
+
+        <!-- Store Optimization -->
+        <div class="opt-section">
+          <div class="opt-header">
+            <div>
+              <div class="opt-title">Store Optimization ⓘ</div>
+              <div class="opt-help">Help retailer place right products at the right place</div>
+            </div>
+            <div class="opt-ring-wrap">
+              <div class="opt-ring">
+                <svg viewBox="0 0 42 42">
+                  <circle class="opt-ring-bg" cx="21" cy="21" r="17"/>
+                  <circle class="opt-ring-fill" id="optRingFillRet" cx="21" cy="21" r="17" stroke-dasharray="106.8" stroke-dashoffset="42.72"/>
+                </svg>
+                <div class="opt-pct" id="optPctRet">60%</div>
+              </div>
+              <div class="opt-label">Optimized</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="photo-section">
+          <div class="photo-upload-row">
+            <div class="pu-left">
+              <div class="pu-icon">📸</div>
+              <div class="pu-text">
+                <div class="pu-title">Store Front Photo</div>
+                <div class="pu-sub">Capture store front for records</div>
+              </div>
+            </div>
+            <button class="pu-btn" onclick="triggerPhotoUploadRet()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload Photo
+            </button>
+          </div>
+        </div>
+
+        <!-- Photo Placeholder -->
+        <div class="photo-placeholder" id="photoPlaceholderRet">
+          <div class="pp-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div class="pp-text">No photo uploaded yet</div>
+          <div class="pp-hint">Please upload store front photo to continue<br>Accepted formats: JPG, PNG · Max size: 5MB</div>
+        </div>
+
+        <!-- Optimization Tips (hidden initially) -->
+        <div class="opt-tips" id="optTipsRet" style="display:none">
+          <div class="opt-tip">
+            <div class="ot-icon ot-orange">🍫</div>
+            <div class="ot-text">Move Maggie & biscuits to <strong>eye level shelf</strong> — increases impulse picks by 40%</div>
+          </div>
+          <div class="opt-tip">
+            <div class="ot-icon ot-blue">🧊</div>
+            <div class="ot-text">Place chiller <strong>near entrance</strong> for summer impulse — cold drinks sell 2× faster at entry</div>
+          </div>
+          <div class="opt-tip">
+            <div class="ot-icon ot-green">📷</div>
+            <div class="ot-text">Upload fresh shelf photo — <strong>last one 17 days old</strong>, helps track planogram compliance</div>
+          </div>
+        </div>
+
+        <!-- Info Banner (hidden initially) -->
+        <div class="opt-banner" id="optBannerRet" style="display:none">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Optimize the store to unlock full credit and grow more!
+        </div>
+
+        <!-- Retake Photo Button (hidden initially) -->
+        <button class="retake-btn" id="retakeBtnRet" onclick="retakePhotoRet()">📸 Retake Store Photo</button>
+
+        <!-- 100% Optimized State (hidden initially) -->
+        <div class="opt-complete" id="optCompleteRet">
+          <div class="opt-complete-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="opt-ring-bg" cx="32" cy="32" r="26"/>
+              <circle class="opt-ring-fill" cx="32" cy="32" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+            </svg>
+            <div class="opt-complete-pct">100%</div>
+          </div>
+          <div class="opt-complete-title">🎉 Your store is 100% optimized!</div>
+          <div class="opt-complete-sub">Great work! All recommendations have been applied.</div>
+        </div>
+
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="success-footer" id="successFooterRet">
+        <button class="sf-later" onclick="closeOptPopup()">Maybe Later</button>
+        <button class="sf-start disabled" id="startOptBtnRet" onclick="startOptimizationRet()">
+          <div class="sf-start-main">Start Optimization</div>
+          <div class="sf-start-sub" id="startOptSubRet">Upload photo to continue</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INSIGHT POPUP ── -->
+  <div class="popup-overlay" id="insightPopup" onclick="handleOverlay(event,'insightPopup')">
+    <div class="popup-sheet">
+      <div class="popup-handle-row">
+        <div class="popup-handle"></div>
+        <button class="popup-close" onclick="closePopup('insightPopup')">✕</button>
+      </div>
+      <div class="popup-header">
+        <div class="popup-header-title">💡 Store Insights <span id="popupInsightCount" style="font-size:11px;background:var(--blue);color:white;padding:2px 8px;border-radius:20px;font-weight:500">4</span></div>
+        <div class="popup-header-sub" id="popupInsightStoreName">Mahadev General Store · GT1 · Kothrud</div>
+      </div>
+      <div class="popup-body" id="insightPopupBody">
+
+        <div class="p-insight-item" onclick="toggleP(this,'pi')">
+          <div class="p-insight-collapsed">
+            <div class="p-dot pd-red"></div>
+            <div class="p-insight-title">Maggie Noodles not ordered — 30 days</div>
+            <svg class="p-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-insight-body">
+            <div class="p-detail">Last order Jan 27. Average reorder cycle is 18 days — already 12 days overdue. Outlet is very likely out of stock right now.</div>
+            <div class="p-script">"Bhai 30 din ho gaye Maggie ka order nahi hua — stock khatam ho gaya hoga, aaj daal dete hain."</div>
+          </div>
+        </div>
+
+        <div class="p-insight-item" onclick="toggleP(this,'pi')">
+          <div class="p-insight-collapsed">
+            <div class="p-dot pd-green"></div>
+            <div class="p-insight-title">Today's sale potential — ₹3,000</div>
+            <svg class="p-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-insight-body">
+            <div class="p-detail">Based on last 3 visits this outlet averages ₹2,200 per order. Pending SKUs across noodles, biscuits and cold drinks can unlock ₹3,000 today.</div>
+            <div class="p-script">"Aaj teen category mein order karein toh ₹3,000 ka order ho sakta hai — scheme bhi active hai."</div>
+          </div>
+        </div>
+
+        <div class="p-insight-item" onclick="toggleP(this,'pi')">
+          <div class="p-insight-collapsed">
+            <div class="p-dot pd-yellow"></div>
+            <div class="p-insight-title">Cold drink stock available — order now</div>
+            <svg class="p-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-insight-body">
+            <div class="p-detail">Summer peak starts in 3 weeks. Distributor has full cold drink inventory now. Last year this outlet ran out in April before restock arrived.</div>
+            <div class="p-script">"Abhi stock available hai — peak se pehle order karo, April mein milna mushkil ho jaata hai."</div>
+          </div>
+        </div>
+
+        <div class="p-insight-item" onclick="toggleP(this,'pi')">
+          <div class="p-insight-collapsed">
+            <div class="p-dot pd-blue"></div>
+            <div class="p-insight-title">Check chocolate biscuit stock — delivered last month</div>
+            <svg class="p-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-insight-body">
+            <div class="p-detail">24 units delivered Feb 3. Typical sell rate suggests 18-20 units sold by now. Good time to reorder before stock runs out completely.</div>
+            <div class="p-script">"Last month 24 units aaye the — ab tak 18-20 bik gaye honge, aaj reorder kar dete hain?"</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OFFER POPUP ── -->
+  <div class="popup-overlay" id="offerPopup" onclick="handleOverlay(event,'offerPopup')">
+    <div class="popup-sheet">
+      <div class="popup-handle-row">
+        <div class="popup-handle"></div>
+        <button class="popup-close" onclick="closePopup('offerPopup')">✕</button>
+      </div>
+      <div class="popup-header">
+        <div class="popup-header-title" style="color:var(--orange)">🎁 Active Offers <span style="font-size:11px;background:#EA580C;color:white;padding:2px 8px;border-radius:20px;font-weight:500">2</span></div>
+        <div class="popup-header-sub">Mahadev General Store · GT1 · Kothrud</div>
+      </div>
+      <div class="popup-body">
+
+        <div class="p-offer-item" onclick="toggleP(this,'po')">
+          <div class="p-offer-collapsed">
+            <span class="p-offer-emoji">🎁</span>
+            <div class="p-offer-title">Buy 12 juice units — get 2 free (S-001)</div>
+            <svg class="p-offer-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-offer-body">
+            <div class="p-offer-detail">Scheme S-001 valid till May 31. A-segment outlet — fully eligible. 2 free units worth ₹96 credited to distributor account within 30 days.</div>
+            <div class="p-offer-script">"12 juice lo aaj — 2 free milenge, ₹96 ka seedha faayda aur summer stock bhi ho jaayega."</div>
+          </div>
+        </div>
+
+        <div class="p-offer-item" onclick="toggleP(this,'po')">
+          <div class="p-offer-collapsed">
+            <span class="p-offer-emoji">🛒</span>
+            <div class="p-offer-title">Spend ₹5,000 today — 10% off next order</div>
+            <svg class="p-offer-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-offer-body">
+            <div class="p-offer-detail">No active purchase threshold met yet. ₹5,000 order unlocks 10% discount on next visit — valid this month only.</div>
+            <div class="p-offer-script">"Aaj ₹5,000 ka order karo — agli baar 10% off milega, Maggie aur juice dono daal do."</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ── PAST ORDER POPUP ── -->
+  <div class="popup-overlay" id="pastOrderPopup" onclick="handleOverlay(event,'pastOrderPopup')">
+    <div class="popup-sheet">
+      <div class="popup-handle-row">
+        <div class="popup-handle"></div>
+        <button class="popup-close" onclick="closePopup('pastOrderPopup')">✕</button>
+      </div>
+      <div class="popup-header">
+        <div class="popup-header-title">📦 Past Order (Feb 23) <span style="font-size:11px;background:var(--gray-800);color:white;padding:2px 8px;border-radius:20px;font-weight:500">₹5,800</span></div>
+        <div class="popup-header-sub">Mahadev General Store · GT1 · Kothrud</div>
+      </div>
+      <div class="popup-body">
+        
+        <div class="p-offer-item" style="cursor:default">
+          <div class="p-offer-collapsed" style="padding:14px">
+            <span class="p-offer-emoji" style="background:#F0FDF4">🧃</span>
+            <div class="p-offer-title">Mixed Fruit Juice 1L</div>
+            <div style="font-size:13px;font-weight:600;color:var(--gray-800);margin-left:auto">24 units</div>
+          </div>
+        </div>
+
+        <div class="p-offer-item" style="cursor:default">
+          <div class="p-offer-collapsed" style="padding:14px">
+            <span class="p-offer-emoji" style="background:#FFF7ED">🍪</span>
+            <div class="p-offer-title">Chocolate Biscuits 100g</div>
+            <div style="font-size:13px;font-weight:600;color:var(--gray-800);margin-left:auto">48 units</div>
+          </div>
+        </div>
+
+        <div class="p-offer-item" style="cursor:default">
+          <div class="p-offer-collapsed" style="padding:14px">
+            <span class="p-offer-emoji" style="background:#FEF2F2">🍜</span>
+            <div class="p-offer-title">Maggie Noodles</div>
+            <div style="font-size:13px;font-weight:600;color:var(--gray-800);margin-left:auto">30 units</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESCHEDULE BOTTOM SHEET ── -->
+  <div class="modal-overlay" id="rescheduleModal" onclick="handleOverlay(event,'rescheduleModal')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle-row">
+        <div class="modal-handle"></div>
+        <button class="modal-close-btn" onclick="closePopup('rescheduleModal')">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="rsc-store-row" id="rscStoreName">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Mahadev General Store
+        </div>
+        <div class="rsc-label">Reschedule to</div>
+        <div class="rsc-date-row">
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">Tomorrow</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">In 2 days</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">In 3 days</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">Next week</button>
+        </div>
+        <div class="rsc-label" style="margin-top:14px">Reason for rescheduling</div>
+        <div class="rsc-pill-grid">
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🚪</span> Owner not available</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>💰</span> Pending payment</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>📦</span> No stocking capacity</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🤝</span> Will revisit later</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🛒</span> Competitor visit ongoing</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>📋</span> Other reason</div>
+        </div>
+        <div class="rsc-label" style="margin-top:14px">Notes (optional)</div>
+        <div class="rsc-note-wrap">
+          <textarea class="rsc-textarea" id="rescheduleNote" placeholder="Add any additional context…"></textarea>
+          <button class="rsc-mic-btn" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="rsc-confirm-btn" onclick="confirmReschedule()">Confirm Reschedule</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+function openPopup(id){document.getElementById(id).classList.add('open')}
+function closePopup(id){document.getElementById(id).classList.remove('open')}
+function handleOverlay(e,id){if(e.target===document.getElementById(id))closePopup(id)}
+function openReschedule(){openPopup('rescheduleModal')}
+
+function selectRscDate(chip){
+  document.querySelectorAll('.rsc-date-chip').forEach(c=>c.classList.remove('selected'));
+  chip.classList.add('selected');
+}
+
+function toggleRscPill(pill){
+  pill.classList.toggle('selected');
+}
+
+function confirmReschedule() {
+  const dateSelected = document.querySelector('.rsc-date-chip.selected');
+  const reasonSelected = document.querySelector('.rsc-pill.selected');
+  if (!dateSelected) { alert('Please select a reschedule date.'); return; }
+  if (!reasonSelected) { alert('Please select at least one reason.'); return; }
+  closePopup('rescheduleModal');
+  
+  const orderBtn = document.querySelector('.btn-order');
+  if (orderBtn) {
+    orderBtn.style.background = 'var(--blue-pale)';
+    orderBtn.style.color = 'var(--blue-main)';
+    orderBtn.style.border = '1px solid var(--blue-light)';
+    // ensure SVG matches new text color
+    const svg = orderBtn.querySelector('svg');
+    if (svg) svg.style.stroke = 'var(--blue-main)';
+  }
+  
+  const reschedBtn = document.querySelector('.btn-resched');
+  if (reschedBtn) {
+    reschedBtn.innerHTML = '↺ Rescheduled';
+    reschedBtn.style.background = '#FFF7ED';
+    reschedBtn.style.color = '#C2410C';
+    reschedBtn.style.border = '1px solid #FDBA74';
+    reschedBtn.style.pointerEvents = 'none';
+  }
+  
+  // Make the back button pass the rescheduled state back to route.html
+  const backBtn = document.querySelector('.back-btn');
+  if (backBtn) {
+    const params = new URLSearchParams(window.location.search);
+    const storeId = params.get('store');
+    if (storeId) {
+      backBtn.onclick = function() {
+        window.location.href = 'route.html?rescheduledStore=' + encodeURIComponent(storeId);
+      };
+    }
+  }
+}
+
+function toggleP(item, type) {
+  const body = item.querySelector(type === 'pi' ? '.p-insight-body' : '.p-offer-body');
+  const chev = item.querySelector(type === 'pi' ? '.p-chev' : '.p-offer-chev');
+  if (body) body.classList.toggle('open');
+  if (chev) chev.classList.toggle('open');
+}
+
+// ── OPTIMIZATION LOGIC ──
+let optStepRet = 0; 
+let photoUploadedRet = false;
+
+function openOptPopup() {
+  // reset state
+  optStepRet = 0;
+  photoUploadedRet = false;
+  document.getElementById('optTipsRet').style.display = 'none';
+  document.getElementById('optBannerRet').style.display = 'none';
+  document.getElementById('retakeBtnRet').style.display = 'none';
+  document.getElementById('optCompleteRet').style.display = 'none';
+  document.getElementById('startOptBtnRet').classList.add('disabled');
+  document.getElementById('startOptSubRet').textContent = 'Upload photo to continue';
+  document.getElementById('successFooterRet').style.display = 'flex';
+  const ph = document.getElementById('photoPlaceholderRet');
+  ph.style.display = 'block';
+  ph.innerHTML = '<div class="pp-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="pp-text">No photo uploaded yet</div><div class="pp-hint">Please upload store front photo to continue<br>Accepted formats: JPG, PNG · Max size: 5MB</div>';
+  document.querySelector('.photo-section').style.display = 'block';
+  document.querySelector('.opt-section').style.display = 'block';
+  document.getElementById('optRingFillRet').setAttribute('stroke-dashoffset', '42.72');
+  document.getElementById('optPctRet').textContent = '60%';
+  
+  document.getElementById('optOverlay').classList.add('open');
+}
+
+function closeOptPopup() {
+  document.getElementById('optOverlay').classList.remove('open');
+}
+
+function showToastRet(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {position:'fixed',top:'100px',left:'50%',transform:'translateX(-50%)',background:'#1E293B',color:'white',padding:'8px 16px',borderRadius:'20px',fontSize:'12px',fontWeight:'500',zIndex:'200',whiteSpace:'nowrap',fontFamily:'var(--font)'});
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+function triggerPhotoUploadRet() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) {
+      const ph = document.getElementById('photoPlaceholderRet');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        ph.innerHTML = '<img src="' + ev.target.result + '" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover">';
+      };
+      reader.readAsDataURL(f);
+      photoUploadedRet = true;
+      const btn = document.getElementById('startOptBtnRet');
+      btn.classList.remove('disabled');
+      document.getElementById('startOptSubRet').textContent = 'Analyze & optimize';
+      showToastRet('Photo uploaded ✓');
+    }
+  };
+  inp.click();
+}
+
+function startOptimizationRet() {
+  if (!photoUploadedRet) return;
+  if (optStepRet === 0 || optStepRet === 1) {
+    optStepRet = 2;
+    document.getElementById('optTipsRet').style.display = 'block';
+    document.getElementById('optBannerRet').style.display = 'flex';
+    document.getElementById('retakeBtnRet').style.display = 'block';
+    document.getElementById('startOptBtnRet').classList.add('disabled');
+    document.getElementById('startOptSubRet').textContent = 'Retake photo to reach 100%';
+    document.querySelector('.opt-scroll').scrollTo({top:9999,behavior:'smooth'});
+  }
+}
+
+function retakePhotoRet() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) {
+      const ph = document.getElementById('photoPlaceholderRet');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        ph.innerHTML = '<img src="' + ev.target.result + '" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover">';
+      };
+      reader.readAsDataURL(f);
+      showToastRet('Photo retaken ✓');
+
+      optStepRet = 3;
+      setTimeout(() => {
+        document.getElementById('optTipsRet').style.display = 'none';
+        document.getElementById('optBannerRet').style.display = 'none';
+        document.getElementById('retakeBtnRet').style.display = 'none';
+        document.querySelector('.opt-section').style.display = 'none';
+        document.querySelector('.photo-section').style.display = 'none';
+        document.getElementById('photoPlaceholderRet').style.display = 'none';
+        document.getElementById('optCompleteRet').style.display = 'block';
+        document.getElementById('successFooterRet').style.display = 'none';
+        spawnConfettiRet();
+        
+        // Let's also update the underlying retailer page target to 100%!
+        const underlyingPct = document.querySelector('.opt-val');
+        if(underlyingPct) underlyingPct.textContent = '100%';
+        const underlyingRing = document.querySelector('.opt-mini svg circle:nth-child(2)');
+        if(underlyingRing) underlyingRing.setAttribute('stroke-dashoffset', '0');
+
+        setTimeout(() => {
+          closeOptPopup();
+        }, 3000);
+      }, 600);
+    }
+  };
+  inp.click();
+}
+
+function spawnConfettiRet() {
+  const header = document.getElementById('optHeader');
+  const colors = ['#22C55E','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#14B8A6'];
+  for (let i = 0; i < 24; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.top = (Math.random() * 30) + 'px';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    c.style.width = (4 + Math.random() * 4) + 'px';
+    c.style.height = (4 + Math.random() * 4) + 'px';
+    header.appendChild(c);
+  }
+  setTimeout(() => header.querySelectorAll('.confetti').forEach(el => el.remove()), 2500);
+}
+
+// ── DYNAMIC INSIGHTS ──
+const storeInsights = {
+  'store1': {
+    name: 'Mahadev General Store',
+    seg: 'A',
+    titleSub: 'Maggie overdue · ₹3K potential · Cold drink window',
+    count: 4,
+    items: [
+      { icon: '⚡', color: 'pd-red', title: 'Maggie Noodles not ordered — 30 days', detail: 'The last order was Jan 27. The average reorder cycle is 18 days — already 12 days overdue. Outlet likely out of stock.', script: '"Bhai 30 din ho gaye Maggie ka order nahi hua — stock khatam ho gaya hoga, aaj daal dete hain."' },
+      { icon: '💰', color: 'pd-green', title: 'Today\'s sale potential — ₹3,000', detail: 'Based on the last 3 visits, this outlet averages ₹2,200 per order. Pending SKUs across noodles, biscuits, and cold drinks can unlock ₹3,000 today.', script: '"Aaj teen category mein order karein toh ₹3,000 ka order ho sakta hai — scheme bhi active hai."' },
+      { icon: '🥤', color: 'pd-yellow', title: 'Cold drink stock available — order now', detail: 'Summer peak starts in 3 weeks. Distributor has full cold drink inventory now. Last year this outlet ran out in April before restock arrived.', script: '"Abhi stock available hai — peak se pehle order karo, April mein milna mushkil ho jaata hai."' },
+      { icon: '🍫', color: 'pd-blue', title: 'Check chocolate biscuit stock — delivered last month', detail: '24 units delivered Feb 3. Typical sell rate suggests 18-20 units sold by now. Good time to reorder before stock runs out completely.', script: '"Last month 24 units aaye the — ab tak 18-20 bik gaye honge, aaj reorder kar dete hain?"' }
+    ]
+  },
+  'store2': {
+    name: 'Shreeji Provisions',
+    seg: 'B',
+    titleSub: 'Credit overdue 2 months · Seasonal opp · Active scheme',
+    count: 3,
+    items: [
+      { icon: '🔴', color: 'pd-red', title: 'Credit overdue 2 months — ₹3,200 pending', detail: 'Outstanding since Dec 14. Credit limit ₹7,000 — only ₹3,800 available. Collecting ₹1,600 today unlocks full credit headroom for seasonal order.', script: '"Bhai ₹1,600 abhi de do — baaki next visit mein, aur aaj ka order bhi ho jaayega saath mein."' },
+      { icon: '⚡', color: 'pd-yellow', title: 'Seasonal opportunity — cold drinks peak incoming', detail: 'Summer peak is 3 weeks away. This outlet ordered zero cold drinks advance last year — ran short in April. Similar B-segment outlets are already stocking up.', script: '"Pichhle saal April mein stock khatam hua tha — is baar pehle se 60 units daal dete hain."' },
+      { icon: '🎁', color: 'pd-green', title: 'Active scheme — Buy 12 get 2 free on juice', detail: 'Scheme S-001 valid till May 31. This outlet is B-segment — fully eligible. Owner unaware of eligibility — clarify before pitching order.', script: '"Aapko yeh scheme milti hai — 12 juice pe 2 free. Aaj 12 units daalein toh seedha faayda."' }
+    ]
+  },
+  'store3': {
+    name: 'Balaji Kirana',
+    seg: 'C',
+    titleSub: 'Aam panna fast · Neighbour ordered · Advance peak',
+    count: 3,
+    items: [
+      { icon: '🔥', color: 'pd-red', title: 'Aam Panna selling fast nearby — pitch stock', detail: '3 retailers in same locality recorded 2x Aam Panna sales this week. This outlet has 12 units left — at current rate runs out in 4 days.', script: '"Is area mein Aam Panna bahut chal raha hai — aapke paas sirf 4 din ka stock bacha hai, aaj hi order karo."' },
+      { icon: '👀', color: 'pd-blue', title: 'Neighbour bought 200 units — you\'re at 50', detail: 'Patil Kirana 400m away ordered 200 units of Aam Panna last week. You are at 50 units — if nearby stock runs out consumers will go there not here.', script: '"Paas ki dukaan ne 200 unit liye hain — aap 50 pe ho, customer unke paas jaayega, aaj stock badhao."' },
+      { icon: '☀️', color: 'pd-yellow', title: 'Summer peak 3 weeks away — advance order window', detail: 'Last summer this outlet sold 180 units of Aam Panna in April-May. Current stock covers less than 2 weeks of that demand rate.', script: '"Last year April-May mein 180 unit bika tha — abhi advance order karo warna peak pe stock nahi milega."' }
+    ]
+  },
+  'store4': {
+    name: 'New Bharat General Store',
+    seg: 'B',
+    titleSub: 'Shampoo scheme · Overdue restock · Scheme ending',
+    count: 3,
+    items: [
+      { icon: '🎁', color: 'pd-green', title: 'Buy 20 shampoos — get 2 free today', detail: 'Scheme S-002 active till month end. This outlet averages 15 units per order — just 5 more units unlocks 2 free bottles worth ₹180.', script: '"Sirf 5 extra unit lo — 2 bottle free milenge, ₹180 ka seedha faayda aaj hi."' },
+      { icon: '📦', color: 'pd-orange', title: 'Last shampoo order was 22 days ago', detail: 'Typical reorder cycle is 15 days. Outlet is 7 days overdue — shelf likely running low on top SKUs.', script: '"22 din ho gaye shampoo ka order nahi hua — stock khatam hone wala hoga, aaj daal dete hain."' },
+      { icon: '💰', color: 'pd-red', title: 'Scheme ends this month — act now', detail: 'Only 8 days left on this scheme. Next scheme cycle starts June — no free bottle offer confirmed yet.', script: '"Yeh scheme sirf 8 din aur hai — aaj order karo warna free bottle ka mauka jaayega."' }
+    ]
+  },
+  'store5': {
+    name: 'Mahalakshmi Traders',
+    seg: 'A',
+    titleSub: '7 weeks optimised · Store ranking · Bonus scheme access',
+    count: 3,
+    items: [
+      { icon: '🏆', color: 'pd-green', title: '7 weeks optimised — 1 week left for 100 points', detail: 'Outlet has maintained planogram compliance for 7 consecutive weeks. One more week unlocks 100 loyalty points redeemable against next order value.', script: '"Sirf ek aur hafte ki optimisation — 100 points milenge jo next order mein seedha discount denge."' },
+      { icon: '📊', color: 'pd-blue', title: 'Store ranking improved — top 30% in territory', detail: 'Consistent optimisation moved this outlet from bottom 50% to top 30% in Pune West territory ranking this quarter.', script: '"Aapki dukaan ab territory ki top 30% mein hai — ek aur hafte mein aur upar jaayenge."' },
+      { icon: '⚡', color: 'pd-yellow', title: 'Complete optimisation — unlock bonus scheme access', detail: '100 point milestone unlocks access to exclusive distributor schemes not available to non-optimised outlets.', script: '"100 points ke baad special schemes milenge jo doosri dukaanon ko nahi milti — worth karna hai."' }
+    ]
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  let storeId = params.get('store');
+  if (!storeId || !storeInsights[storeId]) {
+    storeId = 'store1'; // fallback
+  }
+  
+  const data = storeInsights[storeId];
+  
+  // Update main trigger
+  const mainSub = document.getElementById('mainInsightSub');
+  if (mainSub) mainSub.textContent = data.titleSub;
+  
+  const mainBadge = document.getElementById('mainInsightBadge');
+  if (mainBadge) mainBadge.textContent = data.count;
+  
+  // Update popup header
+  const popupCount = document.getElementById('popupInsightCount');
+  if (popupCount) popupCount.textContent = data.count;
+  
+  const popupStoreName = document.getElementById('popupInsightStoreName');
+  if (popupStoreName) popupStoreName.textContent = `${data.name} · GT1 · Kothrud`;
+  
+  // Update popup body
+  const body = document.getElementById('insightPopupBody');
+  if (body) {
+    body.innerHTML = '';
+    data.items.forEach(item => {
+      body.innerHTML += `
+        <div class="p-insight-item" onclick="toggleP(this,'pi')">
+          <div class="p-insight-collapsed">
+            <div class="p-dot ${item.color}"></div>
+            <div class="p-insight-title">${item.title}</div>
+            <svg class="p-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="p-insight-body">
+            <div class="p-detail">${item.detail}</div>
+            <div class="p-script">${item.script}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+  
+  // Optionally update the main page store name and segment
+  const mainStoreName = document.querySelector('.store-name');
+  if (mainStoreName) mainStoreName.textContent = data.name;
+  
+  const segPill = document.querySelector('.seg-pill');
+  if (segPill && data.seg) {
+    segPill.textContent = data.seg;
+    if (data.seg === 'B') {
+      segPill.style.background = '#DBEAFE';
+      segPill.style.color = '#1D4ED8';
+    } else if (data.seg === 'C') {
+      segPill.style.background = '#F3E8FF';
+      segPill.style.color = '#7E22CE';
+    } else {
+      segPill.style.background = '#D1FAE5';
+      segPill.style.color = '#059669';
+    }
+  }
+});
+
+</script>
+<script src="popup-debug.js"></script>
+</body>
+</html>

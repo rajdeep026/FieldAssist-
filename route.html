@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FieldAssist GT — Route Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --blue-deep: #0A3D8F;
+  --blue-main: #1557C0;
+  --blue-mid: #1E6FE6;
+  --blue-light: #E8F0FD;
+  --blue-pale: #F0F5FF;
+  --white: #FFFFFF;
+  --gray-50: #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-400: #94A3B8;
+  --gray-600: #475569;
+  --gray-800: #1E293B;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --red-border: #FECACA;
+  --orange: #D97706;
+  --orange-bg: #FFFBEB;
+  --orange-border: #FDE68A;
+  --yellow: #B45309;
+  --yellow-bg: #FEFCE8;
+  --yellow-border: #FDE047;
+  --green: #15803D;
+  --green-bg: #F0FDF4;
+  --green-border: #86EFAC;
+  --blue-new: #1D4ED8;
+  --blue-new-bg: #EFF6FF;
+  --blue-new-border: #BFDBFE;
+  --gray-neutral: #374151;
+  --gray-neutral-bg: #F9FAFB;
+  --gray-neutral-border: #E5E7EB;
+  --font: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+html, body {
+  height: 100%;
+  background: var(--gray-100);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.app {
+  max-width: 390px;
+  height: 100vh;
+  margin: 0 auto;
+  background: var(--gray-50);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--blue-main);
+  padding: 10px 16px 14px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  top: -80px; right: -60px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.profile-btn {
+  position: absolute;
+  left: 0;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 1.5px solid rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font);
+}
+
+.header-center {
+  text-align: center;
+  flex: 1;
+  padding: 0 8px;
+}
+
+.header-date {
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  margin-bottom: 1px;
+}
+
+.header-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: white;
+  letter-spacing: -0.2px;
+}
+
+.notif-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.notif-btn svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: #F97316;
+  border-radius: 50%;
+  border: 1.5px solid var(--blue-main);
+}
+
+/* ── ROUTE SUMMARY INLINE ── */
+.route-summary-inline {
+  margin-top: 16px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.rs-stats {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: white;
+  text-align: center;
+  letter-spacing: 0.2px;
+}
+
+.rs-progress-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.rs-progress-fill {
+  height: 100%;
+  background: #34D399;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+.rs-revenue {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+/* ── DAY SUMMARY STRIP ── */
+.day-summary {
+  background: white;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--gray-200);
+  flex-shrink: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.day-summary::-webkit-scrollbar { display: none; }
+
+.day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.chip-red { background: var(--red-bg); color: var(--red); }
+.chip-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.chip-green { background: var(--green-bg); color: var(--green); }
+.chip-orange { background: var(--orange-bg); color: var(--orange); }
+.chip-blue { background: var(--blue-new-bg); color: var(--blue-new); }
+.chip-gray { background: var(--gray-neutral-bg); color: var(--gray-neutral); }
+
+.chip-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chip-red .chip-dot { background: var(--red); }
+.chip-yellow .chip-dot { background: #EAB308; }
+.chip-green .chip-dot { background: var(--green); }
+.chip-orange .chip-dot { background: var(--orange); }
+.chip-blue .chip-dot { background: var(--blue-new); }
+.chip-gray .chip-dot { background: var(--gray-neutral); }
+
+.day-divider { width: 1px; height: 16px; background: var(--gray-200); flex-shrink: 0; }
+
+.day-opp {
+  font-size: 12px;
+  color: var(--gray-600);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+/* ── SORT BAR ── */
+.sort-bar {
+  background: white;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--gray-200);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.sort-bar::-webkit-scrollbar { display: none; }
+
+.sort-label { font-size: 11px; color: var(--gray-400); white-space: nowrap; margin-right: 2px; }
+
+.sort-btn {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--gray-200);
+  background: white;
+  color: var(--gray-600);
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--font);
+  flex-shrink: 0;
+}
+
+.sort-btn.active {
+  background: var(--blue-light);
+  border-color: var(--blue-mid);
+  color: var(--blue-main);
+}
+
+/* ── STORE LIST ── */
+.store-list {
+  padding: 12px 14px 100px 14px;
+  position: relative;
+}
+
+/* Vertical route connector line */
+.store-list::before {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 24px;
+  bottom: 110px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--blue-main) 0%, rgba(37,99,235,0.15) 100%);
+  z-index: 0;
+}
+
+/* ── ROUTE STOP WRAPPER ── */
+.route-stop {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Numbered stop dot on the line */
+.stop-dot {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue-main);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  margin-top: 16px;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  font-family: var(--font);
+}
+
+.stop-dot.done-dot {
+  background: #16A34A;
+  box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
+}
+
+.stop-dot.rescheduled-dot {
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(234,88,12,0.15);
+}
+
+.stop-dot.credit-dot {
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+}
+
+/* Card takes the flex-grow space */
+.route-stop .store-card {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* ── STORE CARD ── */
+.store-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+  position: relative;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+.store-card:active { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+/* ribbon top border accent */
+.ribbon {
+  height: 3px;
+  width: 100%;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ribbon-red { background: var(--red); }
+.ribbon-yellow { background: #EAB308; }
+.ribbon-green { background: #16A34A; }
+.ribbon-orange { background: var(--orange); }
+.ribbon-blue { background: var(--blue-new); }
+.ribbon-gray { background: var(--gray-400); }
+
+/* ribbon text row */
+.ribbon-text {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.ribbon-text-red { background: var(--red-bg); color: var(--red); }
+.ribbon-text-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.ribbon-text-green { background: var(--green-bg); color: var(--green); }
+.ribbon-text-orange { background: var(--orange-bg); color: var(--orange); }
+.ribbon-text-blue { background: var(--blue-new-bg); color: var(--blue-new); }
+.ribbon-text-gray { background: var(--gray-neutral-bg); color: var(--gray-neutral); }
+
+/* ribbon status badge */
+.ribbon-status {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  letter-spacing: 0.2px;
+  margin-left: 6px;
+}
+.rt-done    { background: #DCFCE7; color: #15803D; }
+.rt-pending { background: #F3F4F6; color: #6B7280; }
+.rt-rescheduled { background: #FFF7ED; color: #C2410C; }
+.rt-credit  { background: #FEE2E2; color: #DC2626; }
+
+
+.ribbon-chevron {
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+
+.ribbon-chevron.open { transform: rotate(180deg); }
+
+/* insight drawer */
+.insight-drawer {
+  display: none;
+  padding: 12px;
+  border-bottom: 1px solid var(--gray-200);
+  animation: slideDown 0.2s ease;
+}
+
+.insight-drawer.open { display: block; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.insight-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  align-items: flex-start;
+}
+
+.insight-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  margin-top: 1px;
+}
+
+.i-red { background: var(--red-bg); }
+.i-yellow { background: var(--yellow-bg); }
+.i-green { background: var(--green-bg); }
+.i-blue { background: var(--blue-new-bg); }
+.i-orange { background: var(--orange-bg); }
+
+.insight-text {
+  font-size: 12px;
+  color: var(--gray-600);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.insight-text strong { color: var(--gray-800); font-weight: 500; }
+
+.insight-suggest {
+  background: var(--blue-pale);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--blue-deep);
+  margin-top: 6px;
+  border: 1px solid var(--blue-light);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* card body */
+.card-body {
+  padding: 10px 12px 10px;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.visit-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--blue-light);
+  color: var(--blue-main);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.store-info { flex: 1; min-width: 0; }
+
+.store-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-800);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.store-meta {
+  font-size: 11px;
+  color: var(--gray-400);
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.store-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+
+.seg-badge {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.seg-a { background: #DCFCE7; color: #15803D; }
+.seg-b { background: #DBEAFE; color: #1D4ED8; }
+.seg-c { background: #F3E8FF; color: #7E22CE; }
+.seg-d { background: #FEF9C3; color: #854D0E; }
+
+/* metrics row - HIDDEN */
+.card-metrics { display: none; }
+.metrics-grid { display: none; }
+.visits-bar-wrap { display: none; }
+
+.metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+
+.metric-pill.overdue { background: var(--red-bg); color: var(--red); }
+.metric-pill.good { background: var(--green-bg); color: var(--green); }
+.metric-pill.warn { background: var(--yellow-bg); color: var(--yellow); }
+
+/* credit bar - HIDDEN */
+.credit-bar-wrap {
+  display: none;
+}
+
+.credit-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--gray-400);
+  margin-bottom: 3px;
+}
+
+.credit-bar-track {
+  height: 3px;
+  background: var(--gray-200);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.credit-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.fill-safe { background: #22C55E; }
+.fill-warn { background: #EAB308; }
+.fill-danger { background: var(--red); }
+
+/* action buttons */
+.card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-cta {
+  flex: 1;
+  padding: 8px 2px;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.btn-take-order {
+  background: var(--blue-main);
+  color: white;
+  border: none;
+}
+
+.btn-take-order.done {
+  background: var(--green);
+  color: white;
+  border: none;
+}
+
+.btn-reschedule-cta {
+  background: white;
+  color: #D97706;
+  border: 1px solid #FDE68A;
+}
+
+/* ── Order Booked button (done state) ── */
+.btn-order-booked {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+  flex: 1.4;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-order-booked:active { background: #BBF7D0; }
+
+/* When toggled to Edit Order */
+.btn-order-booked.edit-mode {
+  background: var(--blue-main);
+  color: white;
+  border: none;
+}
+
+/* ── Rescheduled state badge button ── */
+.btn-rescheduled-badge {
+  background: #FFF7ED;
+  color: #C2410C;
+  border: 1px solid #FDBA74;
+  cursor: pointer;
+}
+.btn-rescheduled-badge:active { background: #FFEDD5; }
+
+.btn-view-info {
+  background: white;
+  color: var(--gray-600);
+  border: 1px solid var(--gray-200);
+}
+
+.btn-order:active { background: var(--blue-deep); }
+
+.btn-dir {
+  padding: 9px 14px;
+  background: white;
+  color: var(--blue-main);
+  border: 1px solid var(--blue-light);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.btn-dir:active { background: var(--blue-pale); }
+
+/* momentum arrow */
+.momentum {
+  font-size: 11px;
+  font-weight: 600;
+}
+.momentum.up { color: var(--green); }
+.momentum.flat { color: var(--gray-400); }
+.momentum.down { color: var(--red); }
+
+/* ── DIRECTION PANEL ── */
+.dir-overlay {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 85%;
+  height: 38%;
+  background: white;
+  border-radius: 16px 0 0 0;
+  box-shadow: -4px -4px 20px rgba(0,0,0,0.15);
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dir-overlay.open { display: flex; }
+
+.dir-header {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--blue-main);
+}
+
+.dir-header .dir-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dir-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dir-close {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font);
+  line-height: 1;
+}
+
+.dir-expand {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.dir-map {
+  flex: 1;
+  position: relative;
+  background: #E8F0FD;
+  overflow: hidden;
+}
+
+/* Fake map SVG */
+.map-bg {
+  width: 100%; height: 100%;
+  position: absolute;
+}
+
+.map-info-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--gray-200);
+}
+
+.map-distance {
+  font-size: 12px;
+  color: var(--gray-600);
+}
+
+.map-distance strong {
+  font-size: 14px;
+  color: var(--gray-800);
+  font-weight: 600;
+}
+
+.open-gmaps {
+  padding: 5px 12px;
+  background: var(--blue-main);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+}
+
+/* ── NOTIFICATION PANEL ── */
+.notif-overlay {
+  position: absolute;
+  top: 0; right: 0;
+  width: 82%;
+  height: 100%;
+  background: white;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.12);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+
+.notif-overlay.open {
+  display: flex;
+  transform: translateX(0);
+}
+
+.notif-header {
+  padding: 48px 16px 14px;
+  background: var(--blue-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notif-header h3 { font-size: 16px; font-weight: 600; color: white; }
+
+.notif-close {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font);
+}
+
+.notif-list { flex: 1; overflow-y: auto; padding: 12px; }
+
+.notif-item {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  margin-bottom: 8px;
+}
+
+.notif-item .ni-title { font-size: 13px; font-weight: 500; color: var(--gray-800); margin-bottom: 2px; }
+.notif-item .ni-body { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+.notif-item .ni-time { font-size: 10px; color: var(--gray-400); margin-top: 4px; }
+.notif-item.unread { background: var(--blue-pale); border-color: var(--blue-light); }
+
+/* ── PROFILE PANEL ── */
+.profile-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 78%;
+  height: 100%;
+  background: white;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.12);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.profile-overlay.open {
+  display: flex;
+  transform: translateX(0);
+}
+
+.profile-header {
+  background: var(--blue-main);
+  padding: 48px 20px 20px;
+}
+
+.profile-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  border: 2px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.profile-name { font-size: 17px; font-weight: 600; color: white; }
+.profile-role { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+.profile-menu { padding: 12px; flex: 1; }
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--gray-700);
+  cursor: pointer;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.menu-item svg { width: 18px; height: 18px; stroke: var(--gray-400); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-item:last-child { border-bottom: none; color: var(--red); }
+.menu-item:last-child svg { stroke: var(--red); }
+
+/* Backdrop */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 55;
+  display: none;
+}
+.backdrop.open { display: block; }
+
+/* SVG icons inline */
+.ico { display: inline-block; vertical-align: middle; }
+
+/* visited state */
+.store-card.visited { opacity: 0.6; }
+.store-card.visited .visit-num { background: #DCFCE7; color: var(--green); }
+
+
+
+/* REDESIGNED STORE CARD CSS */
+.store-card { background: white; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); margin-bottom: 12px; overflow: hidden; position: relative; cursor: pointer; }
+.card-body { padding: 12px 14px 14px; }
+.ribbon-text { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; font-size: 11px; font-weight: 500; border-bottom: 1px solid var(--gray-100); }
+.ribbon-status { padding: 2px 6px; border-radius: 12px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.rt-done { background: #DCFCE7; color: #15803D; }
+.rt-current { background: var(--blue-main); color: white; }
+.rt-pending { background: var(--gray-200); color: var(--gray-600); }
+
+.card-top-row { margin-bottom: 12px; }
+.store-avatar { width: 44px; height: 44px; background: #E8F0FD; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.store-info { flex: 1; min-width: 0; }
+.store-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.store-name { font-size: 15px; font-weight: 600; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg-badge { padding: 2px 5px; font-size: 10px; border-radius: 4px; font-weight: 700; }
+.btn-map { width: 28px; height: 28px; border-radius: 4px; background: var(--blue-main); color: white; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+.store-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; flex-wrap: wrap; }
+.momentum { white-space: nowrap; }
+.store-type-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; background: var(--gray-100); color: var(--gray-600); border-radius: 4px; font-weight: 500; }
+
+.metrics-grid { display: none; }
+.visits-bar-wrap { display: none; }
+
+.card-actions { display: flex; gap: 6px; }
+.btn-cta { flex: 1; padding: 8px 4px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; display:flex; justify-content:center; align-items:center; gap:4px; white-space: nowrap; overflow: hidden; }
+.btn-cta span.btn-label { overflow: hidden; text-overflow: ellipsis; }
+.btn-take-order { background: var(--blue-main); color: white; border: none; }
+.btn-take-order.done { background: var(--green); color: white; border: none; }
+.btn-reschedule-cta { background: white; color: #D97706; border: 1px solid #FDE68A; }
+.btn-view-info { background: white; color: var(--gray-600); border: 1px solid var(--gray-300); }
+
+/* ── RESCHEDULE BOTTOM SHEET ── */
+.reschedule-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0);
+  z-index: 900;
+  display: flex; align-items: flex-end; justify-content: center;
+  pointer-events: none;
+  transition: background 0.25s;
+}
+.reschedule-overlay.open {
+  background: rgba(0,0,0,0.5);
+  pointer-events: all;
+}
+.unreachable { opacity: 0.5; pointer-events: none; }
+
+/* MINI MAP */
+.mini-map-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 250px;
+  height: 200px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--blue-main);
+  animation: slideInMap 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes slideInMap {
+  from { transform: translateY(50px) scale(0.9); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.mini-map-container.open {
+  display: flex;
+}
+.mini-map-header {
+  background: var(--blue-main);
+  color: white;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.mini-map-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+.mini-map-body {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+.mini-map-body iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* GOOGLE TRANSLATE - Header Styled */
+#google_translate_element {
+  display: flex !important;
+  align-items: center;
+}
+#google_translate_element .goog-te-gadget-simple {
+  background: rgba(255,255,255,0.15) !important;
+  border: 1.5px solid rgba(255,255,255,0.4) !important;
+  border-radius: 20px !important;
+  padding: 4px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+#google_translate_element .goog-te-gadget-simple .goog-te-menu-value {
+  color: white !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+}
+#google_translate_element .goog-te-gadget-simple .goog-te-menu-value span:first-child {
+  color: white !important;
+}
+#google_translate_element .goog-te-gadget-simple .goog-te-menu-value span[style] {
+  color: rgba(255,255,255,0.7) !important;
+  border-left-color: rgba(255,255,255,0.4) !important;
+}
+#google_translate_element .goog-te-gadget-icon { display: none !important; }
+.goog-te-banner-frame { display: none !important; }
+.goog-te-balloon-frame { display: none !important; }
+body { top: 0 !important; }
+
+.reschedule-sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 100%;
+  height: 90dvh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+.rsc-handle-row {
+  padding: 12px 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.rsc-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px 16px;
+}
+.rsc-content::-webkit-scrollbar { display: none; }
+.rsc-footer {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--gray-200);
+  background: var(--white);
+}
+.reschedule-overlay.open .reschedule-sheet { transform: translateY(0); }
+
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--gray-200);
+  border-radius: 2px;
+}
+.rsc-close-btn {
+  width: 28px; height: 28px;
+  background: var(--gray-100); border-radius: 50%; border: none;
+  cursor: pointer; font-size: 15px; color: var(--gray-600);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font);
+  flex-shrink: 0;
+}
+.rsc-store-row {
+  font-size: 14px; font-weight: 600; color: var(--gray-800);
+  display: flex; align-items: center; gap: 7px;
+  margin-bottom: 16px;
+}
+.rsc-store-row svg { stroke: var(--blue-main); flex-shrink: 0; }
+
+.rsc-label {
+  font-size: 10px; font-weight: 600; color: var(--gray-400);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  margin-bottom: 8px;
+}
+.rsc-date-row {
+  display: flex; flex-wrap: wrap; gap: 7px;
+}
+.rsc-date-chip {
+  padding: 7px 14px; border-radius: 20px;
+  border: 1.5px solid var(--gray-200);
+  font-size: 12px; font-weight: 500; color: var(--gray-600);
+  cursor: pointer; font-family: var(--font);
+  background: var(--white); transition: all 0.15s;
+}
+.rsc-date-chip.selected {
+  background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue-main);
+}
+
+.rsc-pill-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.rsc-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 12px; border-radius: 20px;
+  border: 1.5px solid var(--gray-200);
+  background: var(--white);
+  font-size: 12px; font-weight: 500; color: var(--gray-700);
+  cursor: pointer; transition: all 0.15s; user-select: none;
+  flex: 1 1 calc(50% - 4px);
+  max-width: calc(50% - 4px);
+  line-height: 1.3;
+}
+.rsc-pill span { font-size: 14px; line-height: 1; }
+.rsc-pill.selected {
+  border-color: var(--blue-main); background: var(--blue-pale); color: var(--blue-main);
+}
+
+.rsc-note-wrap { position: relative; }
+.rsc-textarea {
+  width: 100%; min-height: 76px;
+  padding: 10px 42px 10px 12px;
+  border: 1.5px solid var(--gray-200); border-radius: var(--radius-md);
+  font-size: 12px; color: var(--gray-800); font-family: var(--font);
+  resize: none; outline: none; background: var(--white); line-height: 1.6;
+}
+.rsc-textarea:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(30,111,230,0.08); }
+.rsc-textarea::placeholder { color: var(--gray-300); }
+.rsc-mic-btn {
+  position: absolute; bottom: 10px; right: 10px;
+  width: 28px; height: 28px;
+  background: var(--blue-light); border-radius: 50%; border: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.rsc-mic-btn svg { width: 13px; height: 13px; stroke: var(--blue-main); }
+.rsc-mic-btn.active { background: var(--red-bg); animation: rscPulse 1s infinite; }
+.rsc-mic-btn.active svg { stroke: var(--red); }
+@keyframes rscPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.rsc-confirm-btn {
+  width: 100%;
+  padding: 13px; background: var(--blue-main);
+  color: white; border: none; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--font);
+  transition: background 0.15s;
+}
+.rsc-confirm-btn:active { background: var(--blue-deep); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="app-scroll-area">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+
+    <div class="header-top">
+      <button class="profile-btn" onclick="openProfile()">RG</button>
+      <div class="header-center">
+        <div class="header-date">Wednesday, 26 Feb 2025</div>
+        <div class="header-title">Today's Route Plan</div>
+      </div>
+      <div id="google_translate_element"></div>
+    </div>
+
+    <div class="route-summary-inline">
+      <div class="rs-stats" id="rsStats">12/35 Completed • 20 Pending • 3 Rescheduled</div>
+      <div class="rs-progress-track">
+         <div class="rs-progress-fill" id="rsProgressFill" style="width: 34%"></div>
+      </div>
+      <div class="rs-revenue">₹2,000 / ₹20,000 Target (10%)</div>
+    </div>
+  </div>
+
+
+
+  <!-- ── STORE LIST ── -->
+  <div class="store-list" id="storeList">
+
+    <!-- ─ STORE 1: store1 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot">1</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store1')">
+      <div class="ribbon ribbon-gray"></div>
+      <div class="ribbon-text ribbon-text-gray" onclick="toggleInsight(event,'insight1')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Maggie Noodles not ordered in 30 days — restock now.
+        </span>
+        <span class="ribbon-status rt-pending">Pending</span>
+      </div>
+      <div class="insight-drawer" id="insight1">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">⚡</div>
+          <div class="insight-text">
+            <strong>Maggie Noodles not ordered — 30 days</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">The last order was Jan 27. The average reorder cycle is 18 days — already 12 days overdue. Outlet likely out of stock.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Bhai 30 din ho gaye Maggie ka order nahi hua — stock khatam ho gaya hoga, aaj daal dete hain."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">💰</div>
+          <div class="insight-text">
+            <strong>Today's sale potential — ₹3,000</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Based on the last 3 visits, this outlet averages ₹2,200 per order. Pending SKUs across noodles, biscuits, and cold drinks can unlock ₹3,000 today.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Aaj teen category mein order karein toh ₹3,000 ka order ho sakta hai — scheme bhi active hai."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🥤</div>
+          <div class="insight-text">
+            <strong>Cold drink stock available — order now</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Summer peak starts in 3 weeks. The distributor has full cold drink inventory now. Last year this outlet ran out in April.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Abhi stock available hai — peak se pehle order karo, April mein milna mushkil ho jaata hai."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🍫</div>
+          <div class="insight-text">
+            <strong>Chocolate biscuits delivered last month — check stock</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">24 units delivered Feb 3. Typical sell rate suggests 18-20 units sold by now. Good time to reorder before stock runs out.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Last month 24 units aaye the — ab tak 18-20 bik gaye honge, aaj reorder kar dete hain?"</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Omkar General Store</div>
+                <div class="seg-badge seg-a">A</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Omkar General Store','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               09:00 AM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store1')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store1')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 2: store2 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot credit-dot">2</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store2')">
+      <div class="ribbon ribbon-red"></div>
+      <div class="ribbon-text ribbon-text-red" onclick="toggleInsight(event,'insight2')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          2 months credit overdue — collect partial payment first.
+        </span>
+        <span class="ribbon-status rt-credit">Credit Risk</span>
+      </div>
+      <div class="insight-drawer" id="insight2">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🔴</div>
+          <div class="insight-text">
+            <strong>Credit overdue 2 months — ₹3,200 pending</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Outstanding since Dec 14. Credit limit ₹7,000 — only ₹3,800 available. Collecting ₹1,600 today unlocks full credit headroom for seasonal order.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Bhai ₹1,600 abhi de do — baaki next visit mein, aur aaj ka order bhi ho jaayega saath mein."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">⚡</div>
+          <div class="insight-text">
+            <strong>Seasonal opportunity — cold drinks peak incoming</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Summer peak is 3 weeks away. This outlet ordered zero cold drinks advance last year — ran short in April. Similar B-segment outlets are already stocking up.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Pichhle saal April mein stock khatam hua tha — is baar pehle se 60 units daal dete hain."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🎁</div>
+          <div class="insight-text">
+            <strong>Active scheme — Buy 12 get 2 free on juice</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Scheme S-001 valid till May 31. This outlet is B-segment — fully eligible. Owner unaware of eligibility — clarify before pitching order.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Aapko yeh scheme milti hai — 12 juice pe 2 free. Aaj 12 units daalein toh seedha faayda."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Shreeji Provisions</div>
+                <div class="seg-badge seg-b">B</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Shreeji Provisions','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               09:30 AM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store2')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store2')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 3: store3 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot">3</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store3')">
+      <div class="ribbon ribbon-gray"></div>
+      <div class="ribbon-text ribbon-text-gray" onclick="toggleInsight(event,'insight3')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Aam Panna selling fast nearby — pitch stock today.
+        </span>
+        <span class="ribbon-status rt-pending">Pending</span>
+      </div>
+      <div class="insight-drawer" id="insight3">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🔥</div>
+          <div class="insight-text">
+            <strong>Aam Panna selling fast nearby — stock up now</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">3 retailers in same locality recorded 2x Aam Panna sales this week. This outlet has 12 units left — at current rate runs out in 4 days.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Is area mein Aam Panna bahut chal raha hai — aapke paas sirf 4 din ka stock bacha hai, aaj hi order karo."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">👀</div>
+          <div class="insight-text">
+            <strong>Neighbour bought 200 units — you're at 50</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Patil Kirana 400m away ordered 200 units of Aam Panna last week. You are at 50 units — if nearby stock runs out consumers will go there not here.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Paas ki dukaan ne 200 unit liye hain — aap 50 pe ho, customer unke paas jaayega, aaj stock badhao."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">☀️</div>
+          <div class="insight-text">
+            <strong>Summer peak 3 weeks away — advance order window</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Last summer this outlet sold 180 units of Aam Panna in April-May. Current stock covers less than 2 weeks of that demand rate.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Last year April-May mein 180 unit bika tha — abhi advance order karo warna peak pe stock nahi milega."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Balaji Kirana</div>
+                <div class="seg-badge seg-c">C</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Balaji Kirana','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               10:00 AM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store3')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store3')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 4: store4 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot done-dot">4</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store4')">
+      <div class="ribbon ribbon-green"></div>
+      <div class="ribbon-text ribbon-text-green" onclick="toggleInsight(event,'insight4')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Buy 20 shampoos, get 2 free — active scheme.
+        </span>
+        <span class="ribbon-status rt-done">Done ✓</span>
+      </div>
+      <div class="insight-drawer" id="insight4">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🎁</div>
+          <div class="insight-text">
+            <strong>Buy 20 shampoos — get 2 free today</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Scheme S-002 active till month end. This outlet averages 15 units per order — just 5 more units unlocks 2 free bottles worth ₹180.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Sirf 5 extra unit lo — 2 bottle free milenge, ₹180 ka seedha faayda aaj hi."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">📦</div>
+          <div class="insight-text">
+            <strong>Last shampoo order was 22 days ago</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Typical reorder cycle is 15 days. Outlet is 7 days overdue — shelf likely running low on top SKUs.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"22 din ho gaye shampoo ka order nahi hua — stock khatam hone wala hoga, aaj daal dete hain."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">💰</div>
+          <div class="insight-text">
+            <strong>Scheme ends this month — act now</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Only 8 days left on this scheme. Next scheme cycle starts June — no free bottle offer confirmed yet.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Yeh scheme sirf 8 din aur hai — aaj order karo warna free bottle ka mauka jaayega."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">New Bharat General Store</div>
+                <div class="seg-badge seg-b">B</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'New Bharat General Store','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               10:45 AM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-order-booked" id="orderBtn4" onclick="event.stopPropagation(); toggleEditOrder(this, 'store4')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Order Booked
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 5: store5 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot rescheduled-dot">5</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store5')">
+      <div class="ribbon ribbon-orange"></div>
+      <div class="ribbon-text ribbon-text-orange" onclick="toggleInsight(event,'insight5')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          7 weeks optimised — one more week earns 100 points.
+        </span>
+        <span class="ribbon-status rt-rescheduled">Rescheduled</span>
+      </div>
+      <div class="insight-drawer" id="insight5">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🏆</div>
+          <div class="insight-text">
+            <strong>7 weeks optimised — 1 week left for 100 points</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Outlet has maintained planogram compliance for 7 consecutive weeks. One more week unlocks 100 loyalty points redeemable against next order value.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Sirf ek aur hafte ki optimisation — 100 points milenge jo next order mein seedha discount denge."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">📊</div>
+          <div class="insight-text">
+            <strong>Store ranking improved — top 30% in territory</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Consistent optimisation moved this outlet from bottom 50% to top 30% in Pune West territory ranking this quarter.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Aapki dukaan ab territory ki top 30% mein hai — ek aur hafte mein aur upar jaayenge."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">⚡</div>
+          <div class="insight-text">
+            <strong>Complete optimisation — unlock bonus scheme access</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">100 point milestone unlocks access to exclusive distributor schemes not available to non-optimised outlets.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"100 points ke baad special schemes milenge jo doosri dukaanon ko nahi milti — worth karna hai."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Mahalakshmi Traders</div>
+                <div class="seg-badge seg-a">A</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Mahalakshmi Traders','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               11:30 AM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order" onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store5')">
+            Take order
+          </button>
+          <button class="btn-cta btn-rescheduled-badge" onclick="event.stopPropagation(); handleReschedule(this, 'store5')">
+            ↺ Rescheduled
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 6: store6 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot">6</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store6')">
+      <div class="ribbon ribbon-gray"></div>
+      <div class="ribbon-text ribbon-text-gray" onclick="toggleInsight(event,'insight6')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Summer here — locality already stocked cold drinks, push now.
+        </span>
+        <span class="ribbon-status rt-pending">Pending</span>
+      </div>
+      <div class="insight-drawer" id="insight6">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">☀️</div>
+          <div class="insight-text">
+            <strong>Summer here — locality stocked cold drinks already</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">6 out of 8 nearby outlets have placed advance cold drink orders this week. This outlet is among the 2 that haven't — risk of losing walk-in consumers.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Is area ki 6 dukaanon ne cold drink stock kar li — aap nahi karoge toh customer unke paas jaayega."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🧊</div>
+          <div class="insight-text">
+            <strong>This outlet has zero advance cold drink stock</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Current inventory shows no cold drink SKUs ordered in last 30 days. Peak demand starts in 18 days — lead time for delivery is 5-7 days.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Abhi order nahi kiya toh peak pe stock nahi milega — delivery mein 5-7 din lagte hain."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">📈</div>
+          <div class="insight-text">
+            <strong>Last summer cold drink sold 3x in this area</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Area-level data shows cold drink sales tripled in April-May last year. Suggested advance order: 90 units across top 3 SKUs.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Last year is area mein cold drink 3 guna bika — 90 units se start karo, khatam hone se pehle reorder kar lena."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Shivneri Provisions</div>
+                <div class="seg-badge seg-c">C</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Shivneri Provisions','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               12:15 PM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store6')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store6')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 7: store7 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot done-dot">7</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store7')">
+      <div class="ribbon ribbon-green"></div>
+      <div class="ribbon-text ribbon-text-green" onclick="toggleInsight(event,'insight7')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Neighbour bought 200 biscuit units — you're at 50, upsell.
+        </span>
+        <span class="ribbon-status rt-done">Done ✓</span>
+      </div>
+      <div class="insight-drawer" id="insight7">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">👀</div>
+          <div class="insight-text">
+            <strong>Neighbour bought 200 biscuit units — you're at 50</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Sharma Kirana 300m away ordered 200 units of new chocolate biscuits last week. At 50 units you risk stock-out if consumer demand shifts your way.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Paas ki dukaan ne 200 unit liye — aap 50 pe ho, demand aai toh stock khatam ho jaayega."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🍫</div>
+          <div class="insight-text">
+            <strong>New chocolate biscuit moving fast in locality</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">New SKU launched 3 weeks ago. Territory data shows 4x sell rate vs standard biscuits in first month. Early stocking captures new consumer habit.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Yeh naya biscuit area mein bahut chal raha hai — pehle stock karo toh customer aapke paas aayega."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">💰</div>
+          <div class="insight-text">
+            <strong>Bulk order discount active — 10% off on 100+ units</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Current scheme gives 10% discount on orders above 100 units. Moving from 50 to 100 units saves ₹240 and matches competitor stock level.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"100 unit karo toh 10% off milega — ₹240 bachega aur neighbour ke barabar bhi ho jaoge."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">A-One Kirana</div>
+                <div class="seg-badge seg-b">B</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'A-One Kirana','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               02:00 PM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-order-booked" id="orderBtn7" onclick="event.stopPropagation(); toggleEditOrder(this, 'store7')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Order Booked
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 8: store8 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot credit-dot">8</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store8')">
+      <div class="ribbon ribbon-red"></div>
+      <div class="ribbon-text ribbon-text-red" onclick="toggleInsight(event,'insight8')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Low sales flagged — store optimization needed this visit.
+        </span>
+        <span class="ribbon-status rt-credit">Credit Risk</span>
+      </div>
+      <div class="insight-drawer" id="insight8">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">⚠️</div>
+          <div class="insight-text">
+            <strong>Low sales flagged — store optimisation needed</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Area manager flagged this outlet for below-target performance. Root cause identified as poor shelf visibility — top SKUs placed at bottom shelf, slow movers at eye level.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Manager ne flag kiya hai — fast moving items neeche hain, upar laao toh sales seedha badhegi."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">📉</div>
+          <div class="insight-text">
+            <strong>Sales down 18% vs last month same period</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">February sales ₹43,000 vs ₹52,000 same period last year. Decline started when shelf layout changed 6 weeks ago after new stock arrival.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"6 hafte pehle se sales giri hai — shelf layout theek karo, ₹9,000 ka gap cover ho sakta hai."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🛠️</div>
+          <div class="insight-text">
+            <strong>Planogram fix can recover ₹800 weekly revenue</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Similar outlets that corrected shelf layout saw average ₹800 weekly sales uplift within 2 weeks. Fix takes less than 15 minutes.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"15 minute mein shelf theek karo — similar dukaanon mein ₹800 weekly extra aaya, aapke liye bhi hoga."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Janata General Store</div>
+                <div class="seg-badge seg-a">A</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Janata General Store','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               03:00 PM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store8')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store8')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 9: store9 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot rescheduled-dot">9</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store9')">
+      <div class="ribbon ribbon-orange"></div>
+      <div class="ribbon-text ribbon-text-orange" onclick="toggleInsight(event,'insight9')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          No biscuit order in 45 days — summer demand incoming.
+        </span>
+        <span class="ribbon-status rt-rescheduled">Rescheduled</span>
+      </div>
+      <div class="insight-drawer" id="insight9">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🍪</div>
+          <div class="insight-text">
+            <strong>No biscuit order in 45 days — summer demand coming</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Last biscuit order was Jan 12. Average reorder cycle is 20 days — outlet is 25 days overdue. Summer tiffin season starts next month driving 3x demand.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"45 din se biscuit order nahi hua — school tiffin season aa raha hai, aaj stock karo."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">📦</div>
+          <div class="insight-text">
+            <strong>Shelf likely empty on top biscuit SKUs</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Based on last order quantity and average sell rate, top 3 biscuit SKUs are likely at zero or near-zero stock right now.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Top biscuit SKU khatam ho gaye honge — customer maangega toh khaali haath jaayega."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">☀️</div>
+          <div class="insight-text">
+            <strong>Biscuit sales 3x in summer — restock window open</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Territory data shows biscuit demand triples May-June driven by school tiffin and outdoor snacking. Distributor has full stock available now.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"May-June mein biscuit 3 guna bikta hai — abhi order karo, peak pe stock guarantee nahi hoga."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Bhavani Supermarket</div>
+                <div class="seg-badge seg-c">C</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Bhavani Supermarket','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               04:00 PM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order" onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store9')">
+            Take order
+          </button>
+          <button class="btn-cta btn-rescheduled-badge" onclick="event.stopPropagation(); handleReschedule(this, 'store9')">
+            ↺ Rescheduled
+          </button>
+        </div>
+      </div>
+    </div>
+    </div><!-- end route-stop -->
+    <!-- ─ STORE 10: store10 ─ -->
+    <div class="route-stop">
+      <div class="stop-dot">10</div>
+      <div class="store-card" onclick="window.location.href='retailer.html?store=' + encodeURIComponent('store10')">
+      <div class="ribbon ribbon-gray"></div>
+      <div class="ribbon-text ribbon-text-gray" onclick="toggleInsight(event,'insight10')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          New ₹5 shampoo sachet launched — pitch first mover today.
+        </span>
+        <span class="ribbon-status rt-pending">Pending</span>
+      </div>
+      <div class="insight-drawer" id="insight10">
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🆕</div>
+          <div class="insight-text">
+            <strong>New ₹5 shampoo sachet launched — pitch today</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">Brand X launched a ₹5 mini sachet variant this week. Entry price point drives impulse purchase — high velocity in pan shops and small kirana formats.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Naya ₹5 sachet aaya hai — chhota price, zyada customers kharidenge, aaj try karo."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">🏃</div>
+          <div class="insight-text">
+            <strong>First mover advantage — 3 outlets already stocking</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">3 nearby outlets placed first orders this week. Early stockists get better shelf position and first consumer trial — latecomers get leftover demand.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"3 paas ki dukaanon ne already le liya — aap pehle lo toh customer aapke paas pehle aayega."</div>
+        <div class="insight-row">
+          <div class="insight-icon" style="background:var(--blue-pale);font-size:14px">💡</div>
+          <div class="insight-text">
+            <strong>Low entry price — easy retailer trial, high margin</strong>
+            <div style="font-size:11px;color:#6B7280;margin-top:2px;">₹5 sachet carries 18% retailer margin vs 12% on full bottle. Minimum trial order is just 50 units — low risk, high return per unit.</div>
+          </div>
+        </div>
+        <div class="insight-suggest" style="margin-bottom:8px;">"Full bottle se zyada margin hai is sachet mein — 50 unit se start karo, risk bilkul nahi."</div>
+      </div>
+      <div class="card-body">
+        <div class="card-top-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <!-- Left Part: Avatar, Name, Badges -->
+          <div style="display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Riddhi Siddhi Kirana</div>
+                <div class="seg-badge seg-b">B</div>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   General Store
+                </span>
+              </div>
+            </div>
+          </div>
+          <!-- Right Part: Address, Button, Time -->
+          <div style="display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; max-width: 130px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; text-align: right;">
+              <div class="address-line-small" style="font-size: 10px; color: #6B7280; line-height: 1.2; padding-top: 2px;">
+                 Main Road, Pune
+              </div>
+              <button class="btn-map" onclick="openDir(event,'Riddhi Siddhi Kirana','Pune','1.0 km','~5 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="visit-time" style="font-size: 10px; font-weight: 600; color: var(--blue-main); margin-top: 4px; padding-right: 2px;">
+               05:00 PM
+            </div>
+          </div>
+        </div>
+        <!-- Actions -->
+        <div class="card-actions">
+          <button class="btn-cta btn-take-order " onclick="event.stopPropagation(); window.location.href='order.html?store=' + encodeURIComponent('store10')">
+            Take order
+          </button>
+          <button class="btn-cta btn-reschedule-cta" onclick="event.stopPropagation(); handleReschedule(this, 'store10')">
+            Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end store-list -->
+  </div><!-- end app-scroll-area -->
+
+  <!-- ── MINI MAP PANEL ── -->
+  <div class="mini-map-container" id="miniMapContainer">
+    <div class="mini-map-header">
+      <span id="miniMapStoreName">Store Name</span>
+      <button class="mini-map-close" onclick="closeMiniMap()">✕</button>
+    </div>
+    <div class="mini-map-body">
+      <iframe id="miniMapIframe" loading="lazy" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- ── NOTIFICATION PANEL ── -->
+  <div class="notif-overlay" id="notifPanel">
+    <div class="notif-header">
+      <div class="notif-title">Notifications</div>
+      <button class="notif-close" onclick="closeNotif()">✕</button>
+    </div>
+    <div class="notif-list">
+      <div class="notif-item unread">
+        <div class="ni-title">🌡️ Season Pulse — Action needed</div>
+        <div class="ni-body">6 outlets still unprepared for summer peak. Peak arrives in ~18 days. Review your route plan.</div>
+        <div class="ni-time">Today, 8:30 AM</div>
+      </div>
+      <div class="notif-item unread">
+        <div class="ni-title">📋 Scheme S-001 update</div>
+        <div class="ni-body">Shivshakti Traders (OT-012) is confirmed eligible for Scheme S-001. Clarify with owner on next visit.</div>
+        <div class="ni-time">Today, 7:45 AM</div>
+      </div>
+      <div class="notif-item">
+        <div class="ni-title">💰 Payment recorded</div>
+        <div class="ni-body">₹800 payment collected from Dnyaneshwar Kirana. Credit updated to ₹3,200.</div>
+        <div class="ni-time">Yesterday, 5:12 PM</div>
+      </div>
+      <div class="notif-item">
+        <div class="ni-title">🎯 Monthly target update</div>
+        <div class="ni-body">You are at 68% of monthly target (₹2,85,600 of ₹4,20,000). 4 days to month end.</div>
+        <div class="ni-time">Yesterday, 9:00 AM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE PANEL ── -->
+  <div class="profile-overlay" id="profilePanel">
+    <div class="profile-header">
+      <div class="profile-avatar">RG</div>
+      <div class="profile-name">Ramesh Gaikwad</div>
+      <div class="profile-role">Field Sales Rep · Pune West</div>
+    </div>
+    <div class="profile-menu">
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </div>
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Territory Overview
+      </div>
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        My Performance
+      </div>
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Sync Data
+      </div>
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Help & Support
+      </div>
+      <div class="menu-item">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop for panels -->
+  <div class="backdrop" id="backdrop" onclick="closeAll()"></div>
+
+  <!-- ── RESCHEDULE BOTTOM SHEET ── -->
+  <div class="reschedule-overlay" id="rescheduleSheet">
+    <div class="reschedule-sheet" onclick="event.stopPropagation()">
+      <div class="rsc-handle-row">
+        <div class="modal-handle"></div>
+        <button class="rsc-close-btn" onclick="closeReschedule()">✕</button>
+      </div>
+      <div class="rsc-content">
+        <div class="rsc-store-row" id="rscStoreName">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Store Name
+        </div>
+        <div class="rsc-label">Reschedule to</div>
+        <div class="rsc-date-row" id="rscDateRow">
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">Tomorrow</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">In 2 days</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">In 3 days</button>
+          <button class="rsc-date-chip" onclick="selectRscDate(this)">Next week</button>
+        </div>
+        <div class="rsc-label" style="margin-top:14px">Reason for rescheduling</div>
+        <div class="rsc-pill-grid" id="rscPillGrid">
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🚪</span> Owner not available</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>💰</span> Pending payment</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>📦</span> No stocking capacity</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🤝</span> Will revisit later</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>🛒</span> Competitor visit ongoing</div>
+          <div class="rsc-pill" onclick="toggleRscPill(this)"><span>📋</span> Other reason</div>
+        </div>
+        <div class="rsc-label" style="margin-top:14px">Notes (optional)</div>
+        <div class="rsc-note-wrap">
+          <textarea class="rsc-textarea" id="rscNote" placeholder="Add any additional context…"></textarea>
+          <button class="rsc-mic-btn" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rsc-footer">
+        <button class="rsc-confirm-btn" onclick="confirmReschedule()">Confirm Reschedule</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentDirStore = '';
+
+  function updateStats() {
+    const cards = document.querySelectorAll('.store-card');
+    const total = cards.length;
+    let completed = 0;
+    let rescheduled = 0;
+    let pending = 0;
+
+    cards.forEach(card => {
+      const statusSpan = card.querySelector('.ribbon-status');
+      if (statusSpan) {
+        const text = statusSpan.textContent.trim().toLowerCase();
+        if (text.includes('done')) {
+          completed++;
+        } else if (text.includes('rescheduled')) {
+          rescheduled++;
+        } else {
+          pending++;
+        }
+      } else {
+        pending++;
+      }
+    });
+
+    const statsEl = document.getElementById('rsStats');
+    if (statsEl) {
+      statsEl.textContent = `${completed}/${total} Completed • ${pending} Pending • ${rescheduled} Rescheduled`;
+    }
+
+    const progressEl = document.getElementById('rsProgressFill');
+    if (progressEl && total > 0) {
+      const pct = Math.round((completed / total) * 100);
+      progressEl.style.width = pct + '%';
+    }
+  }
+
+  function toggleInsight(e, id) {
+    e.stopPropagation();
+    const drawer = document.getElementById(id);
+    const chevId = 'chev' + id.replace('insight','');
+    const chev = document.getElementById(chevId);
+    const isOpen = drawer.classList.contains('open');
+    document.querySelectorAll('.insight-drawer').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.ribbon-chevron').forEach(c => c.classList.remove('open'));
+    if (!isOpen) {
+      drawer.classList.add('open');
+      if (chev) chev.classList.add('open');
+    }
+  }
+
+  function handleCardTap(e, storeId) {
+    if (e.target.closest('.ribbon-text') || e.target.closest('.insight-drawer') || e.target.closest('.btn-dir') || e.target.closest('.btn-order')) return;
+    window.location.href = 'order.html?store=' + encodeURIComponent(storeId);
+  }
+
+  function openDir(e, name, area, dist, time) {
+    e.stopPropagation();
+    // Open the small rectangular real map
+    const mapContainer = document.getElementById('miniMapContainer');
+    const iframe = document.getElementById('miniMapIframe');
+    document.getElementById('miniMapStoreName').textContent = name;
+    iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(name + ' ' + area)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    mapContainer.classList.add('open');
+  }
+
+  function closeMiniMap() {
+    document.getElementById('miniMapContainer').classList.remove('open');
+  }
+
+  function closeDir() {
+    document.getElementById('dirPanel').classList.remove('open');
+  }
+
+  function openGMaps() {
+    alert('Opens Google Maps for: ' + currentDirStore);
+  }
+
+  function openNotif() {
+    document.getElementById('notifPanel').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+    document.getElementById('notifPanel').style.display = 'flex';
+  }
+
+  function closeNotif() {
+    document.getElementById('notifPanel').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+  }
+
+  function openProfile() {
+    document.getElementById('profilePanel').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+    document.getElementById('profilePanel').style.display = 'flex';
+  }
+
+  // Handle order button click specifically to go to the order page
+  document.querySelectorAll('.btn-order').forEach((btn, index) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const storeName = btn.closest('.store-card').querySelector('.store-name').textContent;
+      window.location.href = 'order.html?store=' + encodeURIComponent(storeName);
+    });
+  });
+
+  function closeProfile() {
+    document.getElementById('profilePanel').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+  }
+
+  function closeAll() {
+    closeNotif();
+    closeProfile();
+    document.getElementById('backdrop').classList.remove('open');
+  }
+
+  function setSort(btn) {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function signOut() {
+    window.location.href = 'login.html';
+  }
+
+  let rscTargetBtn = null;
+  let rscTargetStoreId = null;
+
+  function handleReschedule(btn, storeId) {
+    event.stopPropagation();
+    rscTargetBtn = btn;
+    rscTargetStoreId = storeId;
+    const card = btn.closest('.store-card');
+    const storeName = card.querySelector('.store-name') ? card.querySelector('.store-name').textContent : storeId;
+    document.getElementById('rscStoreName').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> ${storeName}`;
+    // Reset state
+    document.querySelectorAll('.rsc-date-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.rsc-pill').forEach(p => p.classList.remove('selected'));
+    document.getElementById('rscNote').value = '';
+    document.getElementById('rescheduleSheet').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+  }
+
+  function closeReschedule() {
+    document.getElementById('rescheduleSheet').classList.remove('open');
+    document.getElementById('backdrop').classList.remove('open');
+  }
+
+  function selectRscDate(chip) {
+    document.querySelectorAll('.rsc-date-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+  }
+
+  function toggleRscPill(pill) {
+    pill.classList.toggle('selected');
+  }
+
+  function confirmReschedule() {
+    const dateSelected = document.querySelector('.rsc-date-chip.selected');
+    const reasonSelected = document.querySelector('.rsc-pill.selected');
+    if (!dateSelected) { alert('Please select a reschedule date.'); return; }
+    if (!reasonSelected) { alert('Please select at least one reason.'); return; }
+
+    const card = rscTargetBtn.closest('.store-card');
+    const orderBtn = card.querySelector('.btn-take-order');
+    if (orderBtn) {
+      orderBtn.style.background = 'var(--blue-pale)';
+      orderBtn.style.color = 'var(--blue-main)';
+      orderBtn.style.border = '1px solid var(--blue-light)';
+    }
+
+    if (rscTargetBtn) {
+      rscTargetBtn.innerHTML = '↺ Rescheduled';
+      rscTargetBtn.className = 'btn-cta btn-rescheduled-badge';
+      rscTargetBtn.style.pointerEvents = 'none';
+    }
+    const statusSpan = card.querySelector('.ribbon-status');
+    if (statusSpan) {
+      statusSpan.textContent = 'Rescheduled';
+      statusSpan.style.background = '#FEF3C7';
+      statusSpan.style.color = '#B45309';
+    }
+    updateStats();
+    closeReschedule();
+  }
+
+  /* Toggle Order Booked ↔ Edit Order */
+  function toggleEditOrder(btn, storeId) {
+    const isEdit = btn.classList.contains('edit-mode');
+    if (isEdit) {
+      // Go to order page in edit mode
+      window.location.href = 'order.html?store=' + encodeURIComponent(storeId);
+    } else {
+      // Switch to Edit Order mode
+      btn.classList.add('edit-mode');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit Order`;
+    }
+  }
+
+  // Handle returning from order.html with a booked order
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const bookedStore = params.get('bookedStore');
+    const rescheduledStore = params.get('rescheduledStore');
+    
+    if (bookedStore) {
+      const cards = document.querySelectorAll('.store-card');
+      for (const card of cards) {
+        const onclickAttr = card.getAttribute('onclick');
+        if (onclickAttr && onclickAttr.includes(bookedStore)) {
+          // Update stop dot to done
+          const stopDot = card.parentElement.querySelector('.stop-dot');
+          if (stopDot) {
+            stopDot.className = 'stop-dot done-dot';
+          }
+          
+          // Update ribbon to green
+          const ribbon = card.querySelector('.ribbon');
+          if (ribbon) ribbon.className = 'ribbon ribbon-green';
+          
+          // Update ribbon text and status
+          const ribbonText = card.querySelector('.ribbon-text');
+          if (ribbonText) {
+            ribbonText.className = 'ribbon-text ribbon-text-green';
+            const spanText = ribbonText.querySelector('span:first-child');
+            if (spanText) {
+              spanText.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Order booked successfully.`;
+            }
+            const status = ribbonText.querySelector('.ribbon-status');
+            if (status) {
+              status.className = 'ribbon-status rt-done';
+              status.textContent = 'Done ✓';
+            }
+          }
+          
+          // Replace actions with Order Booked button
+          const actions = card.querySelector('.card-actions');
+          if (actions) {
+            actions.innerHTML = `
+              <button class="btn-cta btn-order-booked" onclick="event.stopPropagation(); toggleEditOrder(this, '${bookedStore}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Order Booked
+              </button>
+            `;
+          }
+          
+          // Briefly highlight the card to show it was updated
+          card.style.transition = 'box-shadow 0.3s ease';
+          card.style.boxShadow = '0 0 0 3px rgba(22, 163, 74, 0.4)';
+          setTimeout(() => {
+             card.style.boxShadow = '';
+          }, 2000);
+          
+          // Scroll card into view smoothly
+          setTimeout(() => {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 300);
+
+          break;
+        }
+      }
+      
+      // Clean up URL so refresh doesn't trigger again
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (rescheduledStore) {
+      const cards = document.querySelectorAll('.store-card');
+      for (const card of cards) {
+        const onclickAttr = card.getAttribute('onclick');
+        if (onclickAttr && onclickAttr.includes(rescheduledStore)) {
+          // Update stop dot
+          const stopDot = card.parentElement.querySelector('.stop-dot');
+          if (stopDot) {
+            stopDot.className = 'stop-dot rescheduled-dot';
+          }
+          
+          // Update ribbon
+          const ribbon = card.querySelector('.ribbon');
+          if (ribbon) ribbon.className = 'ribbon ribbon-orange';
+          
+          // Update ribbon text and status
+          const ribbonText = card.querySelector('.ribbon-text');
+          if (ribbonText) {
+            ribbonText.className = 'ribbon-text ribbon-text-orange';
+            const spanText = ribbonText.querySelector('span:first-child');
+            if (spanText) {
+              spanText.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Store rescheduled from retailer page.`;
+            }
+            const status = ribbonText.querySelector('.ribbon-status');
+            if (status) {
+              status.className = 'ribbon-status rt-rescheduled';
+              status.textContent = 'Rescheduled';
+              status.style.background = '#FEF3C7';
+              status.style.color = '#B45309';
+            }
+          }
+          
+          // Update actions
+          const orderBtn = card.querySelector('.btn-take-order');
+          if (orderBtn) {
+            orderBtn.style.background = 'var(--blue-pale)';
+            orderBtn.style.color = 'var(--blue-main)';
+            orderBtn.style.border = '1px solid var(--blue-light)';
+          }
+
+          const rscBtn = card.querySelector('.btn-reschedule-cta');
+          if (rscBtn) {
+            rscBtn.innerHTML = '↺ Rescheduled';
+            rscBtn.className = 'btn-cta btn-rescheduled-badge';
+            rscBtn.style.pointerEvents = 'none';
+          }
+          
+          // Highlight card
+          card.style.transition = 'box-shadow 0.3s ease';
+          card.style.boxShadow = '0 0 0 3px rgba(234, 88, 12, 0.4)';
+          setTimeout(() => {
+             card.style.boxShadow = '';
+          }, 2000);
+          
+          setTimeout(() => {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 300);
+
+          break;
+        }
+      }
+      
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    updateStats();
+  });
+</script>
+
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'en',
+    includedLanguages: 'en,hi,mr,bn,gu',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script src="popup-debug.js"></script>
+
+</body>
+</html>

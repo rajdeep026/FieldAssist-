@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FieldAssist GT — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep: #0A3D8F;
+    --blue-main: #1557C0;
+    --blue-mid:  #1E6FE6;
+    --blue-light: #E8F0FD;
+    --blue-pale:  #F0F5FF;
+    --white: #FFFFFF;
+    --gray-100: #F5F7FA;
+    --gray-200: #E8ECF2;
+    --gray-400: #9BAABF;
+    --gray-600: #4A5568;
+    --gray-800: #1A2334;
+    --success: #0F8A5F;
+    --success-bg: #E6F5EF;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --font: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--gray-100);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone-shell {
+    max-width: 390px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Top blue wave header */
+  .header-bg {
+    background: var(--blue-main);
+    padding: 32px 28px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-bg::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    top: -100px; right: -80px;
+  }
+
+  .header-bg::after {
+    content: '';
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    bottom: -60px; left: -40px;
+  }
+
+  /* Language selector — top right of header */
+  .lang-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: var(--white);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .lang-btn svg { width: 14px; height: 14px; transition: transform 0.2s; }
+  .lang-btn.open svg { transform: rotate(180deg); }
+
+  .lang-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px rgba(10,61,143,0.18);
+    overflow: hidden;
+    min-width: 180px;
+    display: none;
+    z-index: 100;
+  }
+
+  .lang-dropdown.open { display: block; }
+
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--gray-800);
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .lang-option:last-child { border-bottom: none; }
+  .lang-option:hover { background: var(--blue-pale); }
+
+  .lang-option.selected {
+    background: var(--blue-light);
+    color: var(--blue-main);
+    font-weight: 500;
+  }
+
+  .lang-option .lang-name { flex: 1; }
+  .lang-option .lang-native { font-size: 12px; color: var(--gray-400); }
+
+  .check-icon {
+    width: 16px; height: 16px;
+    background: var(--blue-main);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Logo + brand */
+  .brand { position: relative; z-index: 2; }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { width: 24px; height: 24px; }
+
+  .brand-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+
+  .brand-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 400;
+    letter-spacing: 0.2px;
+  }
+
+  /* Card that overlaps the header */
+  .login-card {
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    margin-top: -24px;
+    flex: 1;
+    padding: 20px 24px 24px;
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 -4px 20px rgba(10,61,143,0.08);
+  }
+
+  .step-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--blue-main);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  .login-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .login-sub {
+    font-size: 14px;
+    color: var(--gray-400);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* Step indicator */
+  .step-dots {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .dot {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--gray-200);
+    transition: all 0.3s ease;
+  }
+
+  .dot.active {
+    background: var(--blue-main);
+    width: 24px;
+  }
+
+  .dot.done {
+    background: var(--blue-mid);
+    width: 16px;
+  }
+
+  .dot.inactive { width: 8px; }
+
+  /* Input fields */
+  .field-group { margin-bottom: 12px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .phone-input-wrap {
+    display: flex;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: border-color 0.2s;
+    background: var(--white);
+  }
+
+  .phone-input-wrap:focus-within {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(30,111,230,0.1);
+  }
+
+  .country-code {
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--gray-100);
+    border-right: 1.5px solid var(--gray-200);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-800);
+    white-space: nowrap;
+    gap: 6px;
+  }
+
+  .flag { font-size: 18px; }
+
+  input[type="tel"],
+  input[type="number"] {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 15px 16px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--gray-800);
+    background: transparent;
+    letter-spacing: 0.5px;
+    -moz-appearance: textfield;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* OTP boxes */
+  .otp-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    justify-content: flex-start;
+  }
+
+  .otp-box {
+    width: 52px;
+    height: 48px;
+    flex: none;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--gray-800);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    caret-color: var(--blue-main);
+    -moz-appearance: textfield;
+  }
+
+  .otp-box:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 2px rgba(30,111,230,0.12);
+  }
+
+  .otp-box.filled {
+    border-color: var(--blue-main);
+    background: var(--blue-pale);
+    color: var(--blue-deep);
+  }
+
+  /* Timer / resend */
+  .resend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    margin-bottom: 16px;
+  }
+
+  .timer-text {
+    font-size: 13px;
+    color: var(--gray-400);
+  }
+
+  .resend-btn {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--blue-main);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    padding: 0;
+    display: none;
+  }
+
+  .resend-btn.show { display: block; }
+
+  /* CTA button */
+  .cta-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--blue-main);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: -0.2px;
+    margin-bottom: 16px;
+  }
+
+  .cta-btn:hover { background: var(--blue-deep); }
+  .cta-btn:active { transform: scale(0.98); }
+  .cta-btn:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; transform: none; }
+
+  .cta-btn svg { width: 18px; height: 18px; }
+
+  /* Success state */
+  .success-pill {
+    display: none;
+    background: var(--success-bg);
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    margin-bottom: 16px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .success-pill.show { display: flex; }
+
+  /* Back link */
+  .back-link {
+    text-align: center;
+    font-size: 13px;
+    color: var(--gray-400);
+    cursor: pointer;
+    display: none;
+  }
+
+  .back-link span {
+    color: var(--blue-main);
+    font-weight: 500;
+  }
+
+  .back-link.show { display: block; }
+
+  /* Terms */
+  .terms {
+    font-size: 12px;
+    color: var(--gray-400);
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .terms a { color: var(--blue-main); text-decoration: none; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-card { animation: fadeUp 0.4s ease both; }
+  .brand { animation: fadeUp 0.3s ease both; }
+
+  .otp-section { display: none; }
+  .otp-section.show { display: block; animation: fadeUp 0.35s ease both; }
+  .phone-section.hide { display: none; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+
+  <!-- Blue Header -->
+  <div class="header-bg">
+
+    <!-- Language selector -->
+    <div class="lang-row">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">
+        <span id="langFlag">🇮🇳</span>
+        <span id="langText">English</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option selected" onclick="selectLang('en','English','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">English</span>
+          <span class="lang-native">English</span>
+          <div class="check-icon">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <polyline points="2,5 4,7 8,3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="lang-option" onclick="selectLang('hi','Hindi','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">Hindi</span>
+          <span class="lang-native">हिन्दी</span>
+        </div>
+        <div class="lang-option" onclick="selectLang('mr','Marathi','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">Marathi</span>
+          <span class="lang-native">मराठी</span>
+        </div>
+        <div class="lang-option" onclick="selectLang('ta','Tamil','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">Tamil</span>
+          <span class="lang-native">தமிழ்</span>
+        </div>
+        <div class="lang-option" onclick="selectLang('te','Telugu','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">Telugu</span>
+          <span class="lang-native">తెలుగు</span>
+        </div>
+        <div class="lang-option" onclick="selectLang('kn','Kannada','🇮🇳')">
+          <span class="flag">🇮🇳</span>
+          <span class="lang-name">Kannada</span>
+          <span class="lang-native">ಕನ್ನಡ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" fill="#1557C0"/>
+            <rect x="13" y="3" width="8" height="8" rx="1.5" fill="#1557C0" opacity="0.5"/>
+            <rect x="3" y="13" width="8" height="8" rx="1.5" fill="#1557C0" opacity="0.5"/>
+            <rect x="13" y="13" width="8" height="8" rx="1.5" fill="#1557C0" opacity="0.3"/>
+          </svg>
+        </div>
+        <span class="brand-name">FieldAssist</span>
+      </div>
+      <div class="brand-sub" id="brandSub">General Trade · Field Sales App</div>
+    </div>
+  </div>
+
+  <!-- Login Card -->
+  <div class="login-card">
+
+    <!-- Step dots -->
+    <div class="step-dots">
+      <div class="dot active" id="dot1"></div>
+      <div class="dot inactive" id="dot2"></div>
+    </div>
+
+    <!-- STEP 1: Phone number -->
+    <div class="phone-section" id="phoneSection">
+      <div class="step-label" id="stepLabel1">Step 1 of 2</div>
+      <div class="login-title" id="loginTitle1">Enter your mobile number</div>
+      <div class="login-sub" id="loginSub1">We'll send a one-time password to verify your identity</div>
+
+      <div class="field-group">
+        <label class="field-label" id="phoneLabel">Mobile Number</label>
+        <div class="phone-input-wrap">
+          <div class="country-code">
+            <span class="flag">🇮🇳</span>
+            <span>+91</span>
+          </div>
+          <input
+            type="tel"
+            id="phoneInput"
+            placeholder="98765 43210"
+            maxlength="10"
+            oninput="handlePhoneInput()"
+          />
+        </div>
+      </div>
+
+      <button class="cta-btn" id="sendOtpBtn" onclick="sendOTP()" disabled>
+        <span id="sendBtnText">Send OTP</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+
+      <div class="terms" id="termsText">
+        By continuing you agree to FieldAssist's
+        <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+
+    <!-- STEP 2: OTP -->
+    <div class="otp-section" id="otpSection">
+      <div class="step-label" id="stepLabel2">Step 2 of 2</div>
+      <div class="login-title" id="loginTitle2">Enter OTP</div>
+      <div class="login-sub" id="loginSub2">
+        Sent to <strong id="displayPhone">+91 98765 43210</strong>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="otpLabel">One-Time Password</label>
+        <div class="otp-row">
+          <input class="otp-box" type="number" maxlength="1" id="o1" oninput="otpInput(this,'o2')" onkeydown="otpKeydown(event,this,null)">
+          <input class="otp-box" type="number" maxlength="1" id="o2" oninput="otpInput(this,'o3')" onkeydown="otpKeydown(event,this,'o1')">
+          <input class="otp-box" type="number" maxlength="1" id="o3" oninput="otpInput(this,'o4')" onkeydown="otpKeydown(event,this,'o2')">
+          <input class="otp-box" type="number" maxlength="1" id="o4" oninput="otpInput(this,null)" onkeydown="otpKeydown(event,this,'o3')">
+        </div>
+        <div class="resend-row">
+          <span class="timer-text" id="timerText">Resend in <strong id="countdown">30</strong>s</span>
+          <button class="resend-btn" id="resendBtn" onclick="resendOTP()">Resend OTP</button>
+        </div>
+      </div>
+
+      <div class="success-pill" id="successPill">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" fill="#0F8A5F" opacity="0.15"/>
+          <polyline points="4.5,8 7,10.5 11.5,5.5" stroke="#0F8A5F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        OTP verified — logging you in...
+      </div>
+
+      <button class="cta-btn" id="verifyBtn" onclick="verifyOTP()" disabled>
+        <span id="verifyBtnText">Verify & Login</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+
+      <div class="back-link show" id="backLink">
+        Wrong number? <span onclick="goBack()">Change</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const strings = {
+    en: {
+      brandSub: 'General Trade · Field Sales App',
+      step1: 'Step 1 of 2', title1: 'Enter your mobile number',
+      sub1: "We'll send a one-time password to verify your identity",
+      phoneLabel: 'Mobile Number', sendBtn: 'Send OTP',
+      step2: 'Step 2 of 2', title2: 'Enter OTP',
+      otpLabel: 'One-Time Password', verifyBtn: 'Verify & Login',
+      resend: 'Resend OTP', resendIn: 'Resend in', terms: "By continuing you agree to FieldAssist's Terms of Service and Privacy Policy"
+    },
+    hi: {
+      brandSub: 'जनरल ट्रेड · फील्ड सेल्स ऐप',
+      step1: 'चरण 1 / 2', title1: 'मोबाइल नंबर दर्ज करें',
+      sub1: 'हम आपकी पहचान सत्यापित करने के लिए OTP भेजेंगे',
+      phoneLabel: 'मोबाइल नंबर', sendBtn: 'OTP भेजें',
+      step2: 'चरण 2 / 2', title2: 'OTP दर्ज करें',
+      otpLabel: 'वन-टाइम पासवर्ड', verifyBtn: 'सत्यापित करें & लॉगिन',
+      resend: 'OTP फिर भेजें', resendIn: 'फिर भेजें', terms: 'जारी रखकर आप FieldAssist की सेवा शर्तें स्वीकार करते हैं'
+    },
+    mr: {
+      brandSub: 'जनरल ट्रेड · फील्ड सेल्स अॅप',
+      step1: 'पायरी 1 / 2', title1: 'मोबाइल नंबर टाका',
+      sub1: 'आम्ही तुमची ओळख सत्यापित करण्यासाठी OTP पाठवू',
+      phoneLabel: 'मोबाइल नंबर', sendBtn: 'OTP पाठवा',
+      step2: 'पायरी 2 / 2', title2: 'OTP टाका',
+      otpLabel: 'वन-टाइम पासवर्ड', verifyBtn: 'सत्यापित करा & लॉगिन',
+      resend: 'OTP पुन्हा पाठवा', resendIn: 'पुन्हा पाठवा', terms: 'पुढे जाऊन तुम्ही FieldAssist च्या अटी मान्य करता'
+    },
+    ta: {
+      brandSub: 'ஜெனரல் டிரேட் · ஃபீல்ட் சேல்స్ ஆப்',
+      step1: 'படி 1 / 2', title1: 'மொபைல் எண்ணை உள்ளிடுக',
+      sub1: 'உங்கள் அடையாளத்தை சரிபார்க்க OTP அனுப்புவோம்',
+      phoneLabel: 'மொபைல் எண்', sendBtn: 'OTP அனுப்பு',
+      step2: 'படி 2 / 2', title2: 'OTP உள்ளிடுக',
+      otpLabel: 'ஒரு முறை கடவுச்சொல்', verifyBtn: 'சரிபார்த்து உள்நுழைக',
+      resend: 'OTP மீண்டும் அனுப்பு', resendIn: 'மீண்டும் அனுப்பு', terms: 'தொடர்வதன் மூலம் நீங்கள் FieldAssist விதிமுறைகளை ஏற்கிறீர்கள்'
+    },
+    te: {
+      brandSub: 'జనరల్ ట్రేడ్ · ఫీల్డ్ సేల్స్ యాప్',
+      step1: 'దశ 1 / 2', title1: 'మొబైల్ నంబర్ నమోదు చేయండి',
+      sub1: 'మీ గుర్తింపు ధృవీకరించడానికి OTP పంపిస్తాము',
+      phoneLabel: 'మొబైల్ నంబర్', sendBtn: 'OTP పంపండి',
+      step2: 'దశ 2 / 2', title2: 'OTP నమోదు చేయండి',
+      otpLabel: 'వన్-టైమ్ పాస్వర్డ్', verifyBtn: 'ధృవీకరించి లాగిన్ అవ్వండి',
+      resend: 'OTP మళ్ళీ పంపండి', resendIn: 'మళ్ళీ పంపండి', terms: 'కొనసాగించడం ద్వారా మీరు FieldAssist నిబంధనలకు అంగీకరిస్తున్నారు'
+    },
+    kn: {
+      brandSub: 'ಜನರಲ್ ಟ್ರೇಡ್ · ಫೀಲ್ಡ್ ಸೇಲ್ಸ್ ಆಪ್',
+      step1: 'ಹಂತ 1 / 2', title1: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ',
+      sub1: 'ನಿಮ್ಮ ಗುರುತನ್ನು ಪರಿಶೀಲಿಸಲು OTP ಕಳುಹಿಸುತ್ತೇವೆ',
+      phoneLabel: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ', sendBtn: 'OTP ಕಳುಹಿಸಿ',
+      step2: 'ಹಂತ 2 / 2', title2: 'OTP ನಮೂదಿಸಿ',
+      otpLabel: 'ಒನ್-ಟೈಮ್ ಪಾಸ್ವರ್ಡ್', verifyBtn: 'ಪರಿಶೀಲಿಸಿ & ಲಾಗಿನ್',
+      resend: 'OTP ಮತ್ತೆ ಕಳುಹಿಸಿ', resendIn: 'ಮತ್ತೆ ಕಳುಹಿಸಿ', terms: 'ಮುಂದುವರಿಯುವ ಮೂಲಕ ನೀವು FieldAssist ನಿಯಮಗಳಿಗೆ ಒಪ್ಪುತ್ತೀರಿ'
+    }
+  };
+
+  let currentLang = 'en';
+  let timerInterval = null;
+  let timerCount = 30;
+
+  function toggleLang() {
+    const btn = document.getElementById('langBtn');
+    const dd = document.getElementById('langDropdown');
+    btn.classList.toggle('open');
+    dd.classList.toggle('open');
+  }
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.lang-btn') && !e.target.closest('.lang-dropdown')) {
+      document.getElementById('langBtn').classList.remove('open');
+      document.getElementById('langDropdown').classList.remove('open');
+    }
+  });
+
+  function selectLang(code, name, flag) {
+    currentLang = code;
+    document.getElementById('langFlag').textContent = flag;
+    document.getElementById('langText').textContent = name;
+    document.querySelectorAll('.lang-option').forEach(o => o.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+    document.getElementById('langBtn').classList.remove('open');
+    document.getElementById('langDropdown').classList.remove('open');
+    applyStrings();
+  }
+
+  function applyStrings() {
+    const s = strings[currentLang];
+    document.getElementById('brandSub').textContent = s.brandSub;
+    document.getElementById('stepLabel1').textContent = s.step1;
+    document.getElementById('loginTitle1').textContent = s.title1;
+    document.getElementById('loginSub1').textContent = s.sub1;
+    document.getElementById('phoneLabel').textContent = s.phoneLabel;
+    document.getElementById('sendBtnText').textContent = s.sendBtn;
+    document.getElementById('stepLabel2').textContent = s.step2;
+    document.getElementById('loginTitle2').textContent = s.title2;
+    document.getElementById('otpLabel').textContent = s.otpLabel;
+    document.getElementById('verifyBtnText').textContent = s.verifyBtn;
+  }
+
+  function handlePhoneInput() {
+    const val = document.getElementById('phoneInput').value.replace(/\D/g, '').slice(0, 10);
+    document.getElementById('phoneInput').value = val;
+    document.getElementById('sendOtpBtn').disabled = val.length !== 10;
+  }
+
+  function sendOTP() {
+    const phone = document.getElementById('phoneInput').value;
+    document.getElementById('phoneSection').classList.add('hide');
+    document.getElementById('otpSection').classList.add('show');
+    document.getElementById('displayPhone').textContent = '+91 ' + phone.slice(0,5) + ' ' + phone.slice(5);
+    document.getElementById('dot1').className = 'dot done';
+    document.getElementById('dot2').className = 'dot active';
+    document.getElementById('o1').focus();
+    startTimer();
+  }
+
+  function startTimer() {
+    timerCount = 30;
+    document.getElementById('countdown').textContent = timerCount;
+    document.getElementById('timerText').style.display = 'block';
+    document.getElementById('resendBtn').classList.remove('show');
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timerCount--;
+      document.getElementById('countdown').textContent = timerCount;
+      if (timerCount <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timerText').style.display = 'none';
+        document.getElementById('resendBtn').classList.add('show');
+      }
+    }, 1000);
+  }
+
+  function resendOTP() {
+    document.getElementById('resendBtn').classList.remove('show');
+    startTimer();
+    ['o1','o2','o3','o4'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('filled');
+    });
+    document.getElementById('verifyBtn').disabled = true;
+    document.getElementById('o1').focus();
+  }
+
+  function otpInput(current, nextId) {
+    const val = current.value.replace(/\D/g, '');
+    current.value = val.slice(0, 1);
+    if (current.value) {
+      current.classList.add('filled');
+      if (nextId) document.getElementById(nextId).focus();
+    } else {
+      current.classList.remove('filled');
+    }
+    checkOTPComplete();
+  }
+
+  function otpKeydown(e, current, prevId) {
+    if (e.key === 'Backspace' && !current.value && prevId) {
+      document.getElementById(prevId).focus();
+    }
+  }
+
+  function checkOTPComplete() {
+    const vals = ['o1','o2','o3','o4'].map(id => document.getElementById(id).value);
+    const complete = vals.every(v => v.length === 1);
+    document.getElementById('verifyBtn').disabled = !complete;
+  }
+
+  function verifyOTP() {
+    document.getElementById('verifyBtn').disabled = true;
+    document.getElementById('verifyBtn').style.opacity = '0.7';
+    document.getElementById('successPill').classList.add('show');
+    document.getElementById('backLink').style.display = 'none';
+    setTimeout(() => {
+      document.getElementById('verifyBtn').innerHTML = '<span>Redirecting...</span>';
+      setTimeout(() => {
+        window.location.href = 'route.html';
+      }, 500);
+    }, 800);
+  }
+
+  function goBack() {
+    document.getElementById('otpSection').classList.remove('show');
+    document.getElementById('phoneSection').classList.remove('hide');
+    document.getElementById('dot1').className = 'dot active';
+    document.getElementById('dot2').className = 'dot inactive';
+    if (timerInterval) clearInterval(timerInterval);
+    ['o1','o2','o3','o4'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('filled');
+    });
+    document.getElementById('verifyBtn').disabled = true;
+    document.getElementById('successPill').classList.remove('show');
+    document.getElementById('backLink').style.display = 'block';
+  }
+</script>
+</body>
+</html>

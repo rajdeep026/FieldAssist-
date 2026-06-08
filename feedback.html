@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FieldAssist — Visit Feedback</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#1557C0;--blue-dark:#0A3D8F;--blue-mid:#1E6FE6;--blue-light:#E8F0FD;--blue-pale:#F0F5FF;
+  --white:#fff;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;--gray-400:#94A3B8;--gray-600:#475569;--gray-700:#334155;--gray-800:#1E293B;
+  --green:#15803D;--green-bg:#F0FDF4;--green-light:#DCFCE7;--green-mid:#16A34A;
+  --red:#DC2626;--red-bg:#FEF2F2;
+  --orange:#C2410C;--orange-bg:#FFF7ED;--orange-border:#FED7AA;
+  --yellow:#B45309;--yellow-bg:#FEFCE8;--yellow-border:#FDE68A;
+  --purple:#7C3AED;--purple-bg:#F5F3FF;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;
+}
+html,body{height:100%;background:var(--gray-100);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+
+/* ── APP SHELL ── */
+.app{max-width:390px;height:100vh;margin:0 auto;background:var(--gray-50);display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--gray-50);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1),opacity 0.3s ease;will-change:transform}
+.screen.hidden{transform:translateX(100%);pointer-events:none}
+.screen.slide-left{transform:translateX(-100%);pointer-events:none}
+
+/* ── HEADER SHARED ── */
+.header{background:var(--blue);padding:40px 16px 14px;flex-shrink:0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.05);top:-70px;right:-40px}
+.header-top{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back-btn svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.header-info{flex:1}
+.page-title{font-size:15px;font-weight:600;color:white;letter-spacing:-0.2px}
+.store-sub{font-size:11px;color:rgba(255,255,255,0.65);margin-top:1px}
+.step-dots{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.step-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3)}
+.step-dot.active{background:white;width:18px;border-radius:3px}
+.step-dot.done{background:rgba(255,255,255,0.6)}
+
+/* ── SCROLL ── */
+.scroll{flex:1;overflow-y:auto;padding:12px 14px 100px;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── SECTION LABEL ── */
+.sec-label{font-size:10px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px;margin-top:4px}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);margin-bottom:10px;overflow:hidden}
+
+/* ── CHECKBOX PILLS ── */
+.check-grid{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+.check-pill{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1.5px solid var(--gray-200);background:var(--white);cursor:pointer;transition:all 0.15s;user-select:none}
+.check-pill.checked{border-color:var(--blue);background:var(--blue-pale)}
+.check-pill .pill-icon{font-size:14px;line-height:1;flex-shrink:0}
+.check-pill .pill-label{font-size:12px;font-weight:500;color:var(--gray-700)}
+.check-pill.checked .pill-label{color:var(--blue)}
+.check-pill .pill-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gray-300);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s}
+.check-pill.checked .pill-check{background:var(--blue);border-color:var(--blue)}
+.check-pill.checked .pill-check::after{content:'';display:block;width:8px;height:8px;background:white;border-radius:50%;margin:auto}
+
+/* Negative pills */
+.check-pill.negative{border-color:var(--gray-200)}
+.check-pill.negative.checked{border-color:var(--red);background:var(--red-bg)}
+.check-pill.negative.checked .pill-label{color:var(--red)}
+.check-pill.negative.checked .pill-check{background:var(--red);border-color:var(--red)}
+
+/* ── VISIT OUTCOME ROW ── */
+.outcome-row{display:flex;gap:8px;padding:12px 14px 0}
+.outcome-btn{flex:1;padding:10px 8px;border-radius:var(--r-md);border:1.5px solid var(--gray-200);background:var(--white);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all 0.15s;font-family:var(--font)}
+.outcome-btn .ob-icon{font-size:18px}
+.outcome-btn .ob-label{font-size:11px;font-weight:500;color:var(--gray-600);text-align:center;line-height:1.3}
+.outcome-btn.selected-green{border-color:var(--green-mid);background:var(--green-bg)}
+.outcome-btn.selected-green .ob-label{color:var(--green)}
+.outcome-btn.selected-orange{border-color:var(--orange);background:var(--orange-bg)}
+.outcome-btn.selected-orange .ob-label{color:var(--orange)}
+.outcome-btn.selected-yellow{border-color:#D97706;background:var(--yellow-bg)}
+.outcome-btn.selected-yellow .ob-label{color:var(--yellow)}
+.outcome-btn.selected-red{border-color:var(--red);background:var(--red-bg)}
+.outcome-btn.selected-red .ob-label{color:var(--red)}
+
+/* ── NOTE INPUT ── */
+.note-wrap{margin:10px 14px 0;position:relative}
+.note-textarea{width:100%;min-height:76px;padding:10px 40px 10px 12px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:12px;color:var(--gray-800);font-family:var(--font);resize:none;outline:none;background:var(--white);line-height:1.6}
+.note-textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(30,111,230,0.08)}
+.note-textarea::placeholder{color:var(--gray-300)}
+.note-mic{position:absolute;bottom:10px;right:10px;width:28px;height:28px;background:var(--blue-light);border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.note-mic svg{width:13px;height:13px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.note-mic.recording{background:var(--red-bg);animation:pulse 1s infinite}
+.note-mic.recording svg{stroke:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── PHOTO UPLOAD ── */
+.photo-upload-area{margin:0 14px 12px;border:2px dashed var(--gray-200);border-radius:var(--r-md);padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:var(--gray-50);transition:border-color 0.15s}
+.photo-upload-area:active{border-color:var(--blue-mid);background:var(--blue-pale)}
+.photo-upload-area svg{width:24px;height:24px;stroke:var(--gray-300);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.photo-upload-area .pu-label{font-size:13px;font-weight:500;color:var(--gray-500)}
+.photo-upload-area .pu-sub{font-size:11px;color:var(--gray-400)}
+
+.photo-preview-row{display:flex;gap:8px;padding:0 14px 12px;overflow-x:auto}
+.photo-preview-row::-webkit-scrollbar{display:none}
+.photo-thumb{width:72px;height:72px;border-radius:var(--r-sm);background:var(--gray-100);border:1px solid var(--gray-200);overflow:hidden;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center;font-size:28px}
+.photo-thumb .remove-photo{position:absolute;top:3px;right:3px;width:18px;height:18px;background:rgba(0,0,0,0.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:white;cursor:pointer;line-height:1}
+.add-photo-thumb{width:72px;height:72px;border-radius:var(--r-sm);border:2px dashed var(--gray-200);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;flex-shrink:0}
+.add-photo-thumb svg{width:18px;height:18px;stroke:var(--gray-300);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.add-photo-thumb span{font-size:9px;color:var(--gray-300)}
+
+/* ── BOTTOM CTA ── */
+.bottom-cta{position:absolute;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--gray-200);padding:10px 14px;display:flex;gap:8px;flex-shrink:0}
+.btn-primary{flex:1;padding:13px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary.green{background:var(--green-mid)}
+.btn-skip{padding:13px 16px;background:var(--white);color:var(--gray-600);border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)}
+
+/* ═══════════════════════════════════
+   SCREEN 2 — OPTIMIZATION
+   ═══════════════════════════════════ */
+.opt-photo-card{margin-bottom:10px;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--gray-200);background:var(--white)}
+.opt-photo-area{height:180px;background:linear-gradient(135deg,#E8F0FD 0%,#C7D9F0 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.opt-photo-mock{font-size:60px;opacity:0.5}
+.opt-photo-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.4) 0%,transparent 50%)}
+.opt-photo-date{position:absolute;bottom:10px;left:12px;font-size:11px;color:white;font-weight:500}
+.opt-photo-retake{position:absolute;bottom:8px;right:10px;padding:5px 12px;background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);border-radius:20px;font-size:11px;font-weight:500;color:white;cursor:pointer;font-family:var(--font)}
+
+/* Score ring */
+.score-section{padding:14px 16px;display:flex;align-items:center;gap:14px}
+.score-ring{position:relative;width:68px;height:68px;flex-shrink:0}
+.score-ring svg{width:68px;height:68px;transform:rotate(-90deg)}
+.score-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:18px;font-weight:700;color:var(--green);font-family:var(--mono);line-height:1}
+.score-pct{font-size:9px;color:var(--gray-400);margin-top:1px}
+.score-info{flex:1}
+.score-title{font-size:14px;font-weight:600;color:var(--gray-800)}
+.score-streak{font-size:11px;color:var(--gray-400);margin-top:2px}
+.score-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:var(--green-bg);color:var(--green);font-size:10px;font-weight:600;margin-top:5px}
+
+/* Breakdown bars */
+.breakdown{padding:0 16px 14px}
+.breakdown-item{margin-bottom:10px}
+.bi-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.bi-label{font-size:12px;color:var(--gray-600);display:flex;align-items:center;gap:5px}
+.bi-val{font-size:12px;font-weight:600;color:var(--gray-800);font-family:var(--mono)}
+.bi-track{height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+.bi-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.bi-green{background:#22C55E}
+.bi-yellow{background:#EAB308}
+.bi-red{background:var(--red)}
+.bi-blue{background:var(--blue-mid)}
+
+/* Suggestions */
+.sug-list{padding:0 14px 12px}
+.sug-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--gray-50);border-radius:var(--r-sm);border:1px solid var(--gray-100);margin-bottom:6px}
+.sug-item:last-child{margin-bottom:0}
+.sug-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.sug-dot-red{background:var(--red)}
+.sug-dot-yellow{background:#EAB308}
+.sug-dot-blue{background:var(--blue-mid)}
+.sug-text{font-size:12px;color:var(--gray-600);line-height:1.5;flex:1}
+.sug-text strong{color:var(--gray-800);font-weight:500}
+
+/* Comparison strip */
+.compare-strip{display:flex;gap:8px;padding:0 14px 14px}
+.compare-card{flex:1;background:var(--gray-50);border-radius:var(--r-sm);border:1px solid var(--gray-100);padding:8px 10px;text-align:center}
+.cc-val{font-size:16px;font-weight:700;color:var(--gray-800);font-family:var(--mono)}
+.cc-val.green{color:var(--green)}
+.cc-label{font-size:9px;color:var(--gray-400);margin-top:2px;text-transform:uppercase;letter-spacing:0.4px}
+
+/* ── SCREEN 3 — ROUTE PLAN (UPDATED) ── */
+.route-header-sub{font-size:11px;color:rgba(255,255,255,0.65);margin-top:2px}
+.day-summary{background:white;padding:9px 14px;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--gray-200);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.day-summary::-webkit-scrollbar{display:none}
+.day-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.chip-green{background:var(--green-bg);color:var(--green)}
+.chip-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.chip-red{background:var(--red-bg);color:var(--red)}
+.chip-gray{background:var(--gray-100);color:var(--gray-600)}
+.chip-blue{background:var(--blue-pale);color:var(--blue)}
+.chip-dot{width:5px;height:5px;border-radius:50%}
+.chip-green .chip-dot{background:var(--green)}
+.chip-yellow .chip-dot{background:#EAB308}
+.chip-red .chip-dot{background:var(--red)}
+.chip-gray .chip-dot{background:var(--gray-400)}
+.chip-blue .chip-dot{background:var(--blue)}
+
+.store-list-wrap{flex:1;overflow-y:auto;padding:8px 10px 20px;-webkit-overflow-scrolling:touch}
+.store-list-wrap::-webkit-scrollbar{display:none}
+
+/* Store card in route */
+.store-card{background:white;border-radius:var(--r-lg);border:1px solid var(--gray-200);margin-bottom:8px;overflow:hidden;position:relative;cursor:pointer}
+
+.ribbon{height:3px;width:100%}
+.ribbon-green{background:var(--green-mid)}
+.ribbon-yellow{background:#EAB308}
+.ribbon-red{background:var(--red)}
+.ribbon-gray{background:var(--gray-300)}
+.ribbon-blue{background:var(--blue-mid)}
+
+.ribbon-text{padding:5px 12px;font-size:11px;font-weight:500;display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--gray-100)}
+.rt-green{background:var(--green-bg);color:var(--green)}
+.rt-yellow{background:var(--yellow-bg);color:var(--yellow)}
+.rt-red{background:var(--red-bg);color:var(--red)}
+.rt-gray{background:var(--gray-50);color:var(--gray-500)}
+.rt-blue{background:var(--blue-pale);color:var(--blue)}
+
+.card-body{padding:8px 10px}
+.card-top-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.visit-num{width:22px;height:22px;border-radius:50%;background:var(--blue-light);color:var(--blue);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.visit-num.done{background:var(--green-light);color:var(--green)}
+.visit-num.rescheduled{background:var(--yellow-bg);color:var(--yellow)}
+.visit-num.skipped{background:var(--gray-100);color:var(--gray-400)}
+.store-info{flex:1;min-width:0}
+.store-name{font-size:14px;font-weight:600;color:var(--gray-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-meta{font-size:11px;color:var(--gray-400);margin-top:1px;display:flex;align-items:center;gap:4px}
+.seg-badge{width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:2px}
+.seg-a{background:#DCFCE7;color:#15803D}
+.seg-b{background:#DBEAFE;color:#1D4ED8}
+.seg-c{background:#F3F4F6;color:#6B7280}
+
+.card-metrics{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.metric-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:10px;background:var(--gray-100);color:var(--gray-600)}
+.metric-pill.good{background:var(--green-bg);color:var(--green)}
+.metric-pill.warn{background:var(--yellow-bg);color:var(--yellow)}
+.metric-pill.bad{background:var(--red-bg);color:var(--red)}
+
+.card-actions{display:flex;gap:7px}
+.btn-order{flex:1;padding:8px;background:var(--blue);color:white;border:none;border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:4px}
+
+.btn-reschedule { flex:1; padding:7px; background:white; color:var(--gray-600); border:1px solid var(--gray-200); border-radius:var(--r-sm); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); display:flex; align-items:center; justify-content:center; gap:5px; }
+.btn-map { display:flex; align-items:center; justify-content:center; padding:5px 8px; background:var(--blue-pale); color:var(--blue-main); border:1px solid var(--blue-light); border-radius:var(--r-sm); cursor:pointer; flex-shrink:0; }
+
+.btn-dir{padding:8px 12px;background:white;color:var(--blue);border:1px solid var(--blue-light);border-radius:var(--r-sm);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:4px}
+.btn-order svg,.btn-dir svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Status overlays on completed cards */
+.status-overlay{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none}
+.status-tag{padding:5px 12px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;width:100%}
+.st-done{background:rgba(240,253,244,0.97);color:var(--green);border-top:1px solid var(--green-light)}
+.st-rescheduled{background:rgba(254,252,232,0.97);color:var(--yellow);border-top:1px solid var(--yellow-border)}
+.st-skipped{background:rgba(248,250,252,0.97);color:var(--gray-500);border-top:1px solid var(--gray-200)}
+
+/* Done card dimming */
+.store-card.is-done{opacity:0.75}
+
+/* Progress bar in header */
+.target-section{background:rgba(255,255,255,0.1);border-radius:10px 10px 0 0;padding:10px 14px 12px;position:relative;z-index:2;margin-top:4px}
+.target-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.t-label{font-size:10px;color:rgba(255,255,255,0.6)}
+.t-sold{font-size:16px;font-weight:600;color:white;font-family:var(--mono)}
+.t-of{font-size:10px;color:rgba(255,255,255,0.45);margin:0 3px}
+.t-target{font-size:11px;color:rgba(255,255,255,0.65);font-family:var(--mono)}
+.t-pct{font-size:16px;font-weight:600;color:white;font-family:var(--mono)}
+.t-pct-label{font-size:10px;color:rgba(255,255,255,0.55)}
+.progress-track{height:5px;background:rgba(255,255,255,0.2);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#34D399,#10B981)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--gray-800);color:white;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:500;z-index:200;white-space:nowrap;opacity:0;transition:opacity 0.25s;pointer-events:none;font-family:var(--font)}
+.toast.show{opacity:1}
+
+/* ── ANIMATIONS ── */
+@keyframes slideUpIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{transform:scale(0.92);opacity:0}to{transform:scale(1);opacity:1}}
+.anim-up{animation:slideUpIn 0.35s ease forwards}
+.anim-fade{animation:fadeIn 0.3s ease forwards}
+.anim-scale{animation:scaleIn 0.3s ease forwards}
+
+/* ── SUCCESS FLASH ── */
+.success-flash{position:fixed;inset:0;background:rgba(240,253,244,0.95);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;max-width:390px;left:50%;transform:translateX(-50%)}
+.success-flash.show{display:flex}
+.sf-ring{width:80px;height:80px;border-radius:50%;background:var(--green-bg);border:3px solid var(--green-light);display:flex;align-items:center;justify-content:center;animation:scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards}
+.sf-ring svg{width:36px;height:36px;stroke:var(--green-mid);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.sf-title{font-size:20px;font-weight:700;color:var(--gray-800)}
+.sf-sub{font-size:13px;color:var(--gray-400);text-align:center;padding:0 32px}
+.sf-next{padding:12px 32px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);margin-top:4px}
+
+/* ── RESCHEDULE DATE PICKER ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:90;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;padding:16px 16px 32px;animation:slideUp 0.25s ease;position:relative}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px;margin:0 auto 14px}
+.modal-title{font-size:15px;font-weight:600;color:var(--gray-800);margin-bottom:2px}
+.modal-sub{font-size:11px;color:var(--gray-400);margin-bottom:12px}
+.modal-label{font-size:10px;font-weight:500;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:7px}
+.date-options{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.date-chip{padding:6px 11px;border-radius:20px;border:1px solid var(--gray-200);font-size:11px;font-weight:500;color:var(--gray-600);cursor:pointer;font-family:var(--font);background:var(--white);transition:all 0.15s}
+.date-chip.selected{background:var(--blue-light);border-color:var(--blue-mid);color:var(--blue)}
+.modal-confirm-btn{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.modal-close-btn{position:absolute;top:14px;right:14px;width:26px;height:26px;background:var(--gray-100);border-radius:50%;border:none;cursor:pointer;font-size:14px;color:var(--gray-600);display:flex;align-items:center;justify-content:center}
+
+
+
+/* TIMELINE AND COMPRESSED CARD CSS FIX */
+.store-list { display: flex; flex-direction: column; padding-top: 6px; padding-bottom: 20px; }
+.timeline-item { display: flex; gap: 8px; position: relative; }
+.timeline-left { width: 50px; display: flex; flex-direction: column; align-items: center; position: relative; flex-shrink: 0; padding-top: 24px; }
+.time-label { font-size: 9px; font-weight: 700; color: var(--blue-main); text-align: center; margin-bottom: 6px; font-family: var(--mono); background: var(--blue-pale); padding: 3px 4px; border-radius: 4px; white-space: nowrap; }
+.timeline-dot { width: 10px; height: 10px; background: var(--blue-main); border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px var(--blue-light); z-index: 2; }
+.timeline-line { position: absolute; top: 60px; bottom: -24px; left: 50%; transform: translateX(-50%); width: 2px; background: var(--blue-light); z-index: 1; }
+.timeline-item:last-child .timeline-line { display: none; }
+
+.store-card { flex: 1; min-width: 0; background: white; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); margin-bottom: 16px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+.card-body { padding: 8px 10px; }
+.ribbon-text { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 10px; font-weight: 500; border-bottom: 1px solid var(--gray-100); }
+.ribbon-status { padding: 1px 5px; border-radius: 12px; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.rt-done { background: #DCFCE7; color: #15803D; }
+.rt-current { background: var(--blue-main); color: white; }
+.rt-pending { background: var(--gray-200); color: var(--gray-600); }
+
+.card-top-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.store-avatar { width: 34px; height: 34px; background: #E8F0FD; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.store-info { flex: 1; min-width: 0; }
+.store-name-row { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+.store-name { font-size: 13px; font-weight: 600; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg-badge { padding: 1px 4px; font-size: 9px; border-radius: 4px; font-weight: 700; }
+.btn-map { width: 24px; height: 24px; border-radius: 4px; background: var(--blue-main); color: white; border: none; display: flex; align-items: center; justify-content: center; margin-left: auto; cursor: pointer; flex-shrink: 0; }
+
+.store-meta { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+.store-type-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; background: var(--gray-100); color: var(--gray-600); border-radius: 4px; font-weight: 500; }
+
+.address-line { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--gray-500); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.metrics-grid { display: flex; gap: 4px; margin-bottom: 8px; }
+.m-box { flex: 1; background: var(--gray-50); border-radius: var(--radius-sm); padding: 6px 2px; text-align: center; }
+.m-val { font-size: 11px; font-weight: 600; color: var(--gray-800); margin-bottom: 1px; }
+.m-val.overdue { color: var(--red); }
+.m-val.good { color: var(--green); }
+.m-lbl { font-size: 7px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.2px; }
+
+.visits-bar-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.v-lbl, .v-val { font-size: 9px; color: var(--gray-500); font-weight: 600; }
+.v-track { flex: 1; height: 4px; background: var(--blue-main); border-radius: 2px; overflow: hidden; position: relative; }
+.v-track::before { content: ''; position: absolute; inset: 0; background: var(--gray-200); }
+.v-fill { position: absolute; left: 0; top: 0; height: 100%; background: var(--blue-main); border-radius: 2px; z-index: 1; }
+
+.card-actions { display: flex; gap: 6px; }
+.btn-order { flex: 2; padding: 6px; background: var(--white); color: var(--gray-800); border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; display:flex; justify-content:center; align-items:center; gap:4px; }
+.btn-order.done { background: var(--green); color: white; border: none; }
+.btn-reschedule { flex: 1; padding: 6px; background: var(--white); color: var(--gray-800); border: 1px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; display:flex; align-items:center; justify-content:center; gap:4px; }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ════════════════════════════════
+       SCREEN 1 — FEEDBACK
+       ════════════════════════════════ -->
+  <div class="screen" id="screen-feedback">
+    <div class="header">
+      <div class="header-top">
+        <button class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="header-info">
+          <div class="page-title">Visit Feedback</div>
+          <div class="store-sub">Mahadev General Store · Kothrud</div>
+        </div>
+        <div class="step-dots">
+          <div class="step-dot active"></div>
+          <div class="step-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll">
+
+      <!-- VISIT OUTCOME -->
+      <div class="sec-label">How did the visit go?</div>
+      <div class="card">
+        <div class="outcome-row" id="outcomeRow">
+          <button class="outcome-btn" onclick="selectOutcome(this,'selected-green')" data-val="order_placed">
+            <span class="ob-icon">✅</span>
+            <span class="ob-label">Order<br>Placed</span>
+          </button>
+          <button class="outcome-btn" onclick="selectOutcome(this,'selected-yellow')" data-val="partial">
+            <span class="ob-icon">🔄</span>
+            <span class="ob-label">Partial<br>Order</span>
+          </button>
+          <button class="outcome-btn" onclick="selectOutcome(this,'selected-orange')" data-val="revisit">
+            <span class="ob-icon">📅</span>
+            <span class="ob-label">Will<br>Revisit</span>
+          </button>
+          <button class="outcome-btn" onclick="selectOutcome(this,'selected-red')" data-val="refused">
+            <span class="ob-icon">🚫</span>
+            <span class="ob-label">Retailer<br>Refused</span>
+          </button>
+        </div>
+        <div style="padding:10px 14px 12px">
+          <div style="font-size:10px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">What did you discuss?</div>
+          <div class="check-grid" style="padding:0">
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">📦</span><span class="pill-label">Summer stocking</span><span class="pill-check"></span></div>
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">🎁</span><span class="pill-label">Scheme S-001</span><span class="pill-check"></span></div>
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">💰</span><span class="pill-label">Payment collected</span><span class="pill-check"></span></div>
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">🆕</span><span class="pill-label">New SKU introduced</span><span class="pill-check"></span></div>
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">🛒</span><span class="pill-label">Competitor mentioned</span><span class="pill-check"></span></div>
+            <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">📊</span><span class="pill-label">Showed peer data</span><span class="pill-check"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RETAILER SIGNALS -->
+      <div class="sec-label">Retailer signals</div>
+      <div class="card">
+        <div class="check-grid">
+          <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">😊</span><span class="pill-label">Happy & engaged</span><span class="pill-check"></span></div>
+          <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">🤔</span><span class="pill-label">Needs more info</span><span class="pill-check"></span></div>
+          <div class="check-pill negative" onclick="togglePill(this)"><span class="pill-icon">😤</span><span class="pill-label">Unhappy — scheme</span><span class="pill-check"></span></div>
+          <div class="check-pill negative" onclick="togglePill(this)"><span class="pill-icon">💳</span><span class="pill-label">Complained — credit</span><span class="pill-check"></span></div>
+          <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">🏪</span><span class="pill-label">Stocked competitor</span><span class="pill-check"></span></div>
+          <div class="check-pill" onclick="togglePill(this)"><span class="pill-icon">📋</span><span class="pill-label">Asked for catalogue</span><span class="pill-check"></span></div>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div class="sec-label">Visit note</div>
+      <div class="card" style="padding-bottom:2px">
+        <div class="note-wrap" style="margin:10px 12px 10px">
+          <textarea class="note-textarea" id="visitNote" placeholder="Type what happened or tap mic to speak…"></textarea>
+          <button class="note-mic" id="noteMic" onclick="toggleMic('noteMic','visitNote')">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PHOTO -->
+      <div class="sec-label">Store photo (for optimisation)</div>
+      <div class="card">
+        <div id="photoPreviewRow" class="photo-preview-row" style="display:none"></div>
+        <div class="photo-upload-area" id="uploadArea" onclick="addPhoto()">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <div class="pu-label">Take or upload store photo</div>
+          <div class="pu-sub">Shelf, entrance, display — for optimisation score</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-cta">
+      <button class="btn-skip" onclick="skipToRoute('skipped')">Skip</button>
+      <button class="btn-primary" onclick="goToOptimization()">
+        Next — Optimisation
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       SCREEN 2 — OPTIMIZATION
+       ════════════════════════════════ -->
+  <div class="screen hidden" id="screen-optimization">
+    <div class="header">
+      <div class="header-top">
+        <button class="back-btn" onclick="goBack('screen-optimization','screen-feedback')">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="header-info">
+          <div class="page-title">Store Optimisation</div>
+          <div class="store-sub">Mahadev General Store · Kothrud</div>
+        </div>
+        <div class="step-dots">
+          <div class="step-dot done"></div>
+          <div class="step-dot active"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll">
+
+      <!-- UPLOADED PHOTO -->
+      <div class="sec-label">Uploaded Photo</div>
+      <div class="opt-photo-card">
+        <div class="opt-photo-area" id="optPhotoArea">
+          <div class="opt-photo-mock" id="optPhotoMock">🏪</div>
+          <div class="opt-photo-overlay"></div>
+          <div class="opt-photo-date" id="optPhotoDate">Today · Just uploaded</div>
+          <button class="opt-photo-retake" onclick="retakePhoto()">Retake</button>
+        </div>
+
+        <!-- SCORE -->
+        <div class="score-section">
+          <div class="score-ring">
+            <svg viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#E2E8F0" stroke-width="6"/>
+              <circle cx="34" cy="34" r="28" fill="none" stroke="#16A34A" stroke-width="6"
+                stroke-dasharray="175.9" stroke-dashoffset="44" stroke-linecap="round" id="scoreArc"/>
+            </svg>
+            <div class="score-val">
+              <div class="score-num" id="scoreNum">75</div>
+              <div class="score-pct">/ 100</div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-title">Good Optimisation</div>
+            <div class="score-streak">🔥 7-week streak maintained</div>
+            <div class="score-badge">🏆 1 more week → 100 bonus pts</div>
+          </div>
+        </div>
+
+        <!-- BREAKDOWN -->
+        <div class="breakdown">
+          <div class="bi-row"><div style="font-size:10px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px">Score Breakdown</div></div>
+          <div style="margin-top:8px"></div>
+          <div class="breakdown-item">
+            <div class="bi-row"><span class="bi-label">📦 Shelf visibility</span><span class="bi-val">90</span></div>
+            <div class="bi-track"><div class="bi-fill bi-green" style="width:90%"></div></div>
+          </div>
+          <div class="breakdown-item">
+            <div class="bi-row"><span class="bi-label">🏷️ Price tag display</span><span class="bi-val">80</span></div>
+            <div class="bi-track"><div class="bi-fill bi-green" style="width:80%"></div></div>
+          </div>
+          <div class="breakdown-item">
+            <div class="bi-row"><span class="bi-label">🧊 Chiller usage</span><span class="bi-val">60</span></div>
+            <div class="bi-track"><div class="bi-fill bi-yellow" style="width:60%"></div></div>
+          </div>
+          <div class="breakdown-item">
+            <div class="bi-row"><span class="bi-label">🪧 Branding / POSM</span><span class="bi-val">45</span></div>
+            <div class="bi-track"><div class="bi-fill bi-red" style="width:45%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARE -->
+      <div class="sec-label">vs Territory</div>
+      <div class="compare-strip anim-fade">
+        <div class="compare-card">
+          <div class="cc-val green">75</div>
+          <div class="cc-label">This store</div>
+        </div>
+        <div class="compare-card">
+          <div class="cc-val">68</div>
+          <div class="cc-label">Territory avg</div>
+        </div>
+        <div class="compare-card">
+          <div class="cc-val">88</div>
+          <div class="cc-label">Top store</div>
+        </div>
+      </div>
+
+      <!-- SUGGESTIONS -->
+      <div class="sec-label">What to improve next visit</div>
+      <div class="card">
+        <div class="sug-list" style="padding:8px 10px 4px">
+          <div class="sug-item">
+            <div class="sug-dot sug-dot-red"></div>
+            <div class="sug-text"><strong>Move POSM / brand board</strong> to eye-level — currently behind product. 15 pts potential uplift.</div>
+          </div>
+          <div class="sug-item">
+            <div class="sug-dot sug-dot-yellow"></div>
+            <div class="sug-text"><strong>Place cold drinks near entrance</strong> — chiller is at the back. Summer impulse purchase window is now open.</div>
+          </div>
+          <div class="sug-item">
+            <div class="sug-dot sug-dot-yellow"></div>
+            <div class="sug-text"><strong>Move Maggie & biscuits to eye level</strong> — fast movers are currently on the bottom shelf.</div>
+          </div>
+          <div class="sug-item">
+            <div class="sug-dot sug-dot-blue"></div>
+            <div class="sug-text"><strong>Upload a fresh photo in 7 days</strong> to maintain your 7-week streak and earn 100 loyalty points.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-cta">
+      <button class="btn-skip" onclick="skipToRoute('done')">Skip & Done</button>
+      <button class="btn-primary green" onclick="completeVisit()">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Complete Visit
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       SCREEN 3 — ROUTE PLAN
+       ════════════════════════════════ -->
+  <div class="screen hidden" id="screen-route">
+    <div class="header">
+      <div class="header-top">
+        <button class="profile-btn" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0">RG</button>
+        <div class="header-info" style="text-align:center;padding:0 8px">
+          <div style="font-size:11px;color:rgba(255,255,255,0.65);margin-bottom:1px">Wednesday, 26 Feb 2025</div>
+          <div class="page-title">Today's Route Plan</div>
+        </div>
+        <div style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;cursor:pointer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div style="position:absolute;top:5px;right:5px;width:7px;height:7px;background:#F97316;border-radius:50%;border:1.5px solid var(--blue)"></div>
+        </div>
+      </div>
+      <div class="target-section">
+        <div class="target-row">
+          <div>
+            <div class="t-label">Today's target</div>
+            <div style="display:flex;align-items:baseline;gap:5px;margin-top:1px">
+              <span class="t-sold" id="routeSold">₹4,380</span>
+              <span class="t-of">of</span>
+              <span class="t-target">₹20,000</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <span class="t-pct" id="routePct">22%</span>
+            <div class="t-pct-label">complete</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="routeProgress" style="width:22%"></div></div>
+      </div>
+    </div>
+
+    <!-- DAY SUMMARY STRIP -->
+    <div class="day-summary">
+      <span class="day-chip chip-green" id="chipDone"><span class="chip-dot"></span><span id="chipDoneVal">1 Done</span></span>
+      <span class="day-chip chip-red"><span class="chip-dot"></span>4 Credit</span>
+      <span class="day-chip chip-yellow"><span class="chip-dot"></span>6 Potential</span>
+      <span class="day-chip chip-blue"><span class="chip-dot"></span>1 New</span>
+      <span class="day-chip chip-gray"><span class="chip-dot"></span>6 Routine</span>
+    </div>
+
+    <!-- STORE LIST -->
+    <div class="store-list-wrap">
+
+    <!-- ─ STORE 1: store1 ─ -->
+    <div class="store-card" onclick="handleCardTap(event,'store1')">
+      <div class="ribbon ribbon-green"></div>
+      <div class="ribbon-text ribbon-text-green" onclick="toggleInsight(event,'insight1')">
+        <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Top performer · ₹11,605 last May · Full credit available
+        </span>
+        <span class="ribbon-status rt-done">Done ✓</span>
+      </div>
+      <div class="insight-drawer" id="insight1">
+        <div class="insight-row"><div class="insight-icon i-green">🏆</div><div class="insight-text"><strong>Best seasonal performer</strong> in Kothrud. Peak May order ₹11,605 — highest in territory. Owner self-directed, knows demand well.</div></div>
+        <div class="insight-row"><div class="insight-icon i-green">✓</div><div class="insight-text">Credit clean · ₹15,000 available · Chiller unit present — push cold SKUs.</div></div>
+        <div class="insight-suggest">"Mahadev bhai, summer peak 3 hafte mein aane wala hai — kya is baar bhi early stock karein?"</div>
+      </div>
+      <div class="card-body">
+        
+        <div class="card-top-row">
+          <div class="store-avatar">🏪</div>
+          <div class="store-info">
+            <div class="store-name-row">
+              <div class="store-name">Mahadev General Store</div>
+              <div class="seg-badge seg-a">A</div>
+              <button class="btn-map" onclick="openDir(event,'Mahadev General Store','Kothrud','0.8 km','~3 min'); event.stopPropagation()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              </button>
+            </div>
+            <div class="store-meta">
+              <span class="store-type-badge">
+                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                 High Kirana
+              </span>
+              <span class="momentum up">↑ Trending up</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="address-line">
+           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+           Shop 4, Kothrud Main Road, Pune
+        </div>
+
+        <div class="metrics-grid">
+           <div class="m-box">
+              <div class="m-val">3 days</div>
+              <div class="m-lbl">LAST VISIT</div>
+           </div>
+           <div class="m-box">
+              <div class="m-val good">₹0</div>
+              <div class="m-lbl">DUE AMOUNT</div>
+           </div>
+           <div class="m-box">
+              <div class="m-val">₹5,800</div>
+              <div class="m-lbl">TARGET ORDER</div>
+           </div>
+        </div>
+
+        <div class="visits-bar-wrap">
+           <div class="v-lbl">Visits</div>
+           <div class="v-track"><
+
+    <!-- ─ TIMELINE ITEM 1: store1 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">08:00 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store1')">
+        <div class="ribbon ribbon-green"></div>
+        <div class="ribbon-text ribbon-text-green" onclick="toggleInsight(event,'insight1')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Top performer · ₹11,605 last May
+          </span>
+          <span class="ribbon-status rt-done">Done ✓</span>
+        </div>
+        <div class="insight-drawer" id="insight1"><div class="insight-row"><div class="insight-icon i-green">🏆</div><div class="insight-text">Best seasonal performer.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Mahadev General Store</div>
+                <div class="seg-badge seg-a">A</div>
+                <button class="btn-map" onclick="openDir(event,'Mahadev General Store','Kothrud','0.8 km','~3 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   High Kirana
+                </span>
+                <span class="momentum up">↑ Trending up</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             Shop 4, Kothrud Main Road
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">3 days</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val good">₹0</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹5,800</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:37.5%"></div></div>
+             <div class="v-val">3 / 8 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order done" onclick="event.stopPropagation()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Order booked
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TIMELINE ITEM 2: store2 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">08:30 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store2')">
+        <div class="ribbon ribbon-red"></div>
+        <div class="ribbon-text ribbon-text-red" onclick="toggleInsight(event,'insight2')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            ₹1,600 overdue · Collect ₹800
+          </span>
+          <span class="ribbon-status rt-current">Current</span>
+        </div>
+        <div class="insight-drawer" id="insight2"><div class="insight-row"><div class="insight-icon i-red">⚠️</div><div class="insight-text">₹1,600 overdue for 18 days.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">🛒</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Dnyaneshwar Kirana</div>
+                <div class="seg-badge seg-c">C</div>
+                <button class="btn-map" onclick="openDir(event,'Dnyaneshwar Kirana','Pashan','1.4 km','~6 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   Small Kirana
+                </span>
+                <span class="momentum flat">→ Flat</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             12 Pashan Main Market
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">12 days</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val overdue">₹1,600</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹1,500</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:20%"></div></div>
+             <div class="v-val">1 / 5 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order " onclick="event.stopPropagation()">
+              
+              Take order
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TIMELINE ITEM 3: store3 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">09:15 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store3')">
+        <div class="ribbon ribbon-yellow"></div>
+        <div class="ribbon-text ribbon-text-yellow" onclick="toggleInsight(event,'insight3')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            47% of peer avg · Summer peak
+          </span>
+          <span class="ribbon-status rt-pending">Pending</span>
+        </div>
+        <div class="insight-drawer" id="insight3"><div class="insight-row"><div class="insight-icon i-yellow">📊</div><div class="insight-text">Ordering 47% of peer avg.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">🏪</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Vitthal Stores</div>
+                <div class="seg-badge seg-a">A</div>
+                <button class="btn-map" onclick="openDir(event,'Vitthal Stores','Pashan','2.1 km','~8 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   High Kirana
+                </span>
+                <span class="momentum flat">→ Flat</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             Vitthal Niwas, Pashan Sus Road
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">6 days</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val good">₹0</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹3,700</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:50%"></div></div>
+             <div class="v-val">5 / 10 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order " onclick="event.stopPropagation()">
+              
+              Take order
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TIMELINE ITEM 4: store4 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">09:45 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store4')">
+        <div class="ribbon ribbon-orange"></div>
+        <div class="ribbon-text ribbon-text-orange" onclick="toggleInsight(event,'insight4')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Scheme eligibility disputed
+          </span>
+          <span class="ribbon-status rt-pending">Pending</span>
+        </div>
+        <div class="insight-drawer" id="insight4"><div class="insight-row"><div class="insight-icon i-orange">📋</div><div class="insight-text">Scheme disputed.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">🛒</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Shivshakti Traders</div>
+                <div class="seg-badge seg-b">B</div>
+                <button class="btn-map" onclick="openDir(event,'Shivshakti Traders','Kothrud','0.5 km','~2 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   Kirana
+                </span>
+                <span class="momentum down">↓ Trending down</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             Shop 12, Kothrud
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">14 days</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val overdue">₹3,200</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹2,200</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:33%"></div></div>
+             <div class="v-val">2 / 6 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order " onclick="event.stopPropagation()">
+              
+              Take order
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TIMELINE ITEM 5: store5 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">10:20 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store5')">
+        <div class="ribbon ribbon-blue"></div>
+        <div class="ribbon-text ribbon-text-blue" onclick="toggleInsight(event,'insight5')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            New owner since Feb
+          </span>
+          <span class="ribbon-status rt-pending">Pending</span>
+        </div>
+        <div class="insight-drawer" id="insight5"><div class="insight-row"><div class="insight-icon i-blue">🆕</div><div class="insight-text">New owner.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">🛍️</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Amol General Store</div>
+                <div class="seg-badge seg-b">B</div>
+                <button class="btn-map" onclick="openDir(event,'Amol General Store','Warje','3.2 km','~12 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   Kirana
+                </span>
+                <span class="momentum flat">→ Flat</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             Warje Malwadi
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">18 days</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val good">₹0</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹1,800</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:0%"></div></div>
+             <div class="v-val">0 / 5 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order " onclick="event.stopPropagation()">
+              
+              Take order
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TIMELINE ITEM 6: store6 ─ -->
+    <div class="timeline-item">
+      <div class="timeline-left">
+        <div class="time-label">10:45 AM</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-line"></div>
+      </div>
+      
+      <div class="store-card" onclick="handleCardTap(event,'store6')">
+        <div class="ribbon ribbon-gray"></div>
+        <div class="ribbon-text ribbon-text-gray" onclick="toggleInsight(event,'insight6')">
+          <span style="display:flex; align-items:center; gap:4px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Visited · ORS focus
+          </span>
+          <span class="ribbon-status rt-done">Done ✓</span>
+        </div>
+        <div class="insight-drawer" id="insight6"><div class="insight-row"><div class="insight-icon i-green">✅</div><div class="insight-text">Visit complete.</div></div></div>
+        <div class="card-body">
+          
+          <div class="card-top-row">
+            <div class="store-avatar">💊</div>
+            <div class="store-info">
+              <div class="store-name-row">
+                <div class="store-name">Sheetal Medical</div>
+                <div class="seg-badge seg-a">A</div>
+                <button class="btn-map" onclick="openDir(event,'Sheetal Medical','Kothrud','0.3 km','~1 min'); event.stopPropagation()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </button>
+              </div>
+              <div class="store-meta">
+                <span class="store-type-badge">
+                   <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                   Chemist
+                </span>
+                <span class="momentum up">↑ Trending up</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="address-line">
+             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+             Kothrud Depot
+          </div>
+
+          <div class="metrics-grid">
+             <div class="m-box">
+                <div class="m-val">Today</div>
+                <div class="m-lbl">LAST VISIT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val good">₹0</div>
+                <div class="m-lbl">DUE AMOUNT</div>
+             </div>
+             <div class="m-box">
+                <div class="m-val">₹3,800</div>
+                <div class="m-lbl">TARGET ORDER</div>
+             </div>
+          </div>
+
+          <div class="visits-bar-wrap">
+             <div class="v-lbl">Monthly Visits</div>
+             <div class="v-track"><div class="v-fill" style="width:66%"></div></div>
+             <div class="v-val">8 / 12 done</div>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn-order done" onclick="event.stopPropagation()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Order booked
+            </button>
+            <button class="btn-reschedule" onclick="event.stopPropagation(); window.location.href='retailer.html?reschedule=true'">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Reschedule
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  lete Visit ──
+function completeVisit() {
+  storeStatuses['store1'] = 'done';
+  const flash = document.getElementById('successFlash');
+  document.getElementById('sfTitle').textContent = 'Visit Complete! 🎉';
+  document.getElementById('sfSub').textContent = 'Mahadev General Store marked as done. Optimisation score updated to 75%.';
+  flash.classList.add('show');
+}
+
+function goToRoute() {
+  document.getElementById('successFlash').classList.remove('show');
+  markStoreDone('store1', 'done', '₹2,380 ordered · opt. 75%');
+  document.getElementById('screen-optimization').classList.add('hidden');
+  document.getElementById('screen-feedback').classList.add('hidden');
+  document.getElementById('screen-route').classList.remove('hidden');
+  document.getElementById('screen-route').classList.remove('slide-left');
+  updateRouteProgress();
+}
+
+// ── Skip paths ──
+function skipToRoute(storeStatus) {
+  if (storeStatus === 'skipped') {
+    storeStatuses['store1'] = 'skipped';
+    markStoreDone('store1', 'skipped', 'Skipped — no feedback added');
+  } else {
+    storeStatuses['store1'] = 'done';
+    markStoreDone('store1', 'done', 'Visit complete');
+  }
+  document.getElementById('screen-feedback').classList.add('hidden');
+  document.getElementById('screen-optimization').classList.add('hidden');
+  document.getElementById('screen-route').classList.remove('hidden');
+  document.getElementById('screen-route').classList.remove('slide-left');
+  updateRouteProgress();
+}
+
+// ── Mark store done/rescheduled/skipped in route ──
+function markStoreDone(storeId, status, label) {
+  const card = document.getElementById('route-' + storeId);
+  if (!card) return;
+
+  const numEl = document.getElementById(storeId + '-num');
+  const actionsEl = document.getElementById(storeId + '-actions');
+  const statusEl = document.getElementById(storeId + '-status');
+
+  if (status === 'done') {
+    card.classList.add('is-done');
+    if (numEl) { numEl.className = 'visit-num done'; numEl.textContent = '✓'; }
+    if (actionsEl) actionsEl.style.display = 'none';
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = `<div class="status-tag st-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>${label}</div>`;
+    }
+  } else if (status === 'rescheduled') {
+    if (numEl) { numEl.className = 'visit-num rescheduled'; numEl.textContent = '↗'; }
+    if (actionsEl) actionsEl.style.display = 'none';
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = `<div class="status-tag st-rescheduled"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${label}</div>`;
+    }
+    const rt = card.querySelector('.ribbon-text');
+    if (rt) { rt.className = 'ribbon-text rt-gray'; rt.innerHTML = rt.innerHTML.replace(/^.*?<\/svg>/, '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'); }
+  } else if (status === 'skipped') {
+    card.classList.add('is-done');
+    if (numEl) { numEl.className = 'visit-num skipped'; numEl.textContent = '–'; }
+    if (actionsEl) actionsEl.style.display = 'none';
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = `<div class="status-tag st-skipped">— ${label}</div>`;
+    }
+  }
+}
+
+// ── Update route progress ──
+function updateRouteProgress() {
+  const doneCount = Object.values(storeStatuses).filter(s => s === 'done').length;
+  document.getElementById('chipDoneVal').textContent = doneCount + ' Done';
+  document.getElementById('routeSold').textContent = '₹4,380';
+  document.getElementById('routePct').textContent = '22%';
+  document.getElementById('routeProgress').style.width = '22%';
+}
+
+// ── Simulate visit for other stores in route ──
+function simulateVisit(storeId) {
+  if (storeId === 'store2') {
+    currentRescheduleStore = storeId;
+    document.getElementById('rescheduleModal').classList.add('open');
+  } else if (storeId === 'store3') {
+    markStoreDone(storeId, 'done', '₹1,800 ordered · 68% opt.');
+    storeStatuses[storeId] = 'done';
+    updateRouteProgress();
+    showToast('Vitthal Stores marked as done');
+  }
+}
+
+// ── Reschedule ──
+function confirmReschedule() {
+  const chips = document.querySelectorAll('.date-chip.selected');
+  const date = chips.length ? chips[0].textContent : 'Mar 1';
+  document.getElementById('rescheduleModal').classList.remove('open');
+  if (currentRescheduleStore) {
+    markStoreDone(currentRescheduleStore, 'rescheduled', 'Rescheduled → ' + date);
+    storeStatuses[currentRescheduleStore] = 'rescheduled';
+    updateRouteProgress();
+    showToast('Rescheduled to ' + date);
+    currentRescheduleStore = null;
+  }
+}
+function closeModal() { document.getElementById('rescheduleModal').classList.remove('open'); }
+function selectDate(btn) {
+  document.querySelectorAll('.date-chip').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ── Checkbox pills ──
+function togglePill(pill) {
+  pill.classList.toggle('checked');
+}
+function selectOutcome(btn, cls) {
+  document.querySelectorAll('#outcomeRow .outcome-btn').forEach(b => b.className = 'outcome-btn');
+  btn.classList.add(cls);
+  visitOutcome = btn.dataset.val;
+}
+
+// ── Photos ──
+const photoEmojis = ['📸','🏪','🛒','📦','🧊'];
+function addPhoto() {
+  photosAdded++;
+  const row = document.getElementById('photoPreviewRow');
+  row.style.display = 'flex';
+  document.getElementById('uploadArea').style.display = 'none';
+  row.innerHTML = '';
+  for (let i = 0; i < photosAdded; i++) {
+    const thumb = document.createElement('div');
+    thumb.className = 'photo-thumb';
+    thumb.innerHTML = photoEmojis[i % photoEmojis.length] + '<span class="remove-photo" onclick="removePhoto(' + i + ')">✕</span>';
+    row.appendChild(thumb);
+  }
+  const addBtn = document.createElement('div');
+  addBtn.className = 'add-photo-thumb';
+  addBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Add</span>';
+  addBtn.onclick = addPhoto;
+  row.appendChild(addBtn);
+  showToast('Photo added');
+}
+function removePhoto(idx) {
+  photosAdded = Math.max(0, photosAdded - 1);
+  if (photosAdded === 0) {
+    document.getElementById('photoPreviewRow').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'flex';
+  } else { addPhoto(); photosAdded = photosAdded - 1; }
+}
+function retakePhoto() { showToast('Camera opened'); }
+
+// ── Mic ──
+function toggleMic(micId, textareaId) {
+  const mic = document.getElementById(micId);
+  const ta  = document.getElementById(textareaId);
+  if (mic.classList.contains('recording')) {
+    mic.classList.remove('recording');
+    clearInterval(micTimers[micId]);
+    if (!ta.value) ta.value = 'Owner interested in summer scheme. Will revisit next week for final order.';
+    showToast('Voice note saved');
+  } else {
+    mic.classList.add('recording');
+    let d = 0;
+    micTimers[micId] = setInterval(() => { d++; ta.placeholder = '🔴 Recording ' + '.'.repeat(d % 4); }, 500);
+  }
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Navigation back button
+document.querySelector('#screen-feedback .back-btn').addEventListener('click', () => {
+  window.location.href = 'retailer.html';
+});
+
+// ── Init ──
+markStoreDone('store1', 'done', '₹2,380 ordered · opt. score 75%');
+</script>
+<script src="popup-debug.js"></script>
+</body>
+</html>

@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FieldAssist — Take Order</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#1557C0;--blue-dark:#0A3D8F;--blue-mid:#1E6FE6;--blue-light:#E8F0FD;--blue-pale:#F0F5FF;
+  --white:#fff;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-400:#94A3B8;--gray-600:#475569;--gray-800:#1E293B;
+  --green:#15803D;--green-bg:#F0FDF4;--green-light:#DCFCE7;
+  --red:#DC2626;--red-bg:#FEF2F2;
+  --orange:#C2410C;--orange-bg:#FFF7ED;--orange-border:#FED7AA;
+  --yellow:#B45309;--yellow-bg:#FEFCE8;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+}
+html,body{height:100%;background:var(--gray-100);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{max-width:390px;height:100vh;margin:0 auto;background:var(--gray-50);display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* HEADER */
+.header{background:var(--blue);padding:40px 16px 12px;flex-shrink:0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.05);top:-70px;right:-40px}
+.header-top{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back-btn svg{width:15px;height:15px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.header-info{flex:1}
+.page-title{font-size:15px;font-weight:600;color:white}
+.store-sub{font-size:11px;color:rgba(255,255,255,0.65);margin-top:1px}
+.cart-count-btn{background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.25);border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}
+.cart-count-btn svg{width:13px;height:13px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cart-count-btn span{font-size:12px;font-weight:600;color:white;font-family:var(--mono)}
+
+/* SEARCH BAR */
+.search-wrap{padding:10px 14px 6px;background:var(--blue);position:relative;z-index:2;flex-shrink:0}
+.search-row{display:flex;gap:8px;align-items:center}
+.search-box{flex:1;background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--r-md);padding:8px 12px;display:flex;align-items:center;gap:8px}
+.search-box svg{width:14px;height:14px;stroke:rgba(255,255,255,0.7);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.search-input{background:none;border:none;outline:none;font-size:13px;color:white;font-family:var(--font);flex:1;min-width:0}
+.search-input::placeholder{color:rgba(255,255,255,0.5)}
+.import-btn{background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.3);border-radius:var(--r-sm);padding:7px 10px;font-size:11px;font-weight:600;color:white;cursor:pointer;font-family:var(--font);white-space:nowrap;flex-shrink:0}
+
+/* SEARCH RESULTS DROPDOWN */
+.search-results{position:absolute;top:100%;left:14px;right:14px;background:white;border-radius:var(--r-md);box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:100;overflow:hidden;display:none}
+.search-results.open{display:block}
+.sr-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--gray-100);transition:background 0.1s}
+.sr-item:last-child{border-bottom:none}
+.sr-item:active{background:var(--gray-50)}
+.sr-thumb{width:36px;height:36px;border-radius:6px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.sr-info{flex:1}
+.sr-name{font-size:13px;font-weight:500;color:var(--gray-800)}
+.sr-meta{font-size:11px;color:var(--gray-400);margin-top:1px}
+.sr-price{font-size:12px;font-weight:600;color:var(--blue);font-family:var(--mono)}
+.sr-add{padding:5px 12px;background:var(--blue);color:white;border:none;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;padding:8px 12px 120px;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* SECTION LABELS */
+.sec-label{font-size:10px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;margin-top:4px}
+
+/* OFFERS STRIP */
+.offers-strip{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 6px;margin-bottom:2px}
+.offers-strip::-webkit-scrollbar{display:none}
+.offer-chip{background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:500;color:var(--orange);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.offer-chip svg{width:11px;height:11px;stroke:var(--orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* CART ITEMS */
+.cart-empty{text-align:center;padding:32px 20px;color:var(--gray-400);font-size:13px}
+.cart-empty svg{width:32px;height:32px;stroke:var(--gray-300);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 10px}
+
+.sku-card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);margin-bottom:8px;overflow:hidden}
+
+/* NUDGE BANNER */
+.nudge{padding:8px 12px;font-size:11px;font-weight:500;display:flex;align-items:center;gap:7px;border-bottom:1px solid transparent}
+.nudge-green{background:var(--green-bg);color:var(--green);border-color:var(--green-light)}
+.nudge-blue{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue-light)}
+.nudge-orange{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-border)}
+.nudge svg{width:13px;height:13px;flex-shrink:0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nudge-green svg{stroke:var(--green)}
+.nudge-blue svg{stroke:var(--blue)}
+.nudge-orange svg{stroke:var(--orange)}
+.nudge-cta{margin-left:auto;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;cursor:pointer;flex-shrink:0}
+.nudge-green .nudge-cta{background:var(--green);color:white}
+.nudge-blue .nudge-cta{background:var(--blue);color:white}
+.nudge-orange .nudge-cta{background:var(--orange);color:white}
+
+.sku-row{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.sku-img{width:48px;height:48px;border-radius:8px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;position:relative}
+.sku-badge{position:absolute;top:-4px;right:-4px;background:var(--blue);color:white;font-size:8px;font-weight:600;padding:2px 5px;border-radius:20px;white-space:nowrap}
+.sku-info{flex:1;min-width:0}
+.sku-name{font-size:13px;font-weight:600;color:var(--gray-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sku-size{font-size:11px;color:var(--gray-400);margin-top:1px}
+.sku-price{font-size:11px;color:var(--gray-600);margin-top:2px;font-family:var(--mono)}
+.qty-ctrl{display:flex;align-items:center;gap:0;flex-shrink:0}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--gray-200);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--gray-600);font-weight:500;line-height:1}
+.qty-btn.minus{border-color:var(--gray-200)}
+.qty-btn.plus{background:var(--blue);border-color:var(--blue);color:white}
+.qty-val{width:32px;text-align:center;font-size:13px;font-weight:600;color:var(--gray-800);font-family:var(--mono)}
+.sku-unit-label{font-size:9px;color:var(--gray-400);text-align:center;margin-top:1px}
+
+/* ORDER SUMMARY */
+.order-summary{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-200);padding:12px 14px;margin-bottom:8px}
+.summary-row{display:flex;justify-content:space-between;font-size:12px;color:var(--gray-600);margin-bottom:6px}
+.summary-row:last-child{margin-bottom:0;font-weight:600;font-size:13px;color:var(--gray-800);padding-top:6px;border-top:1px solid var(--gray-100)}
+.summary-row.discount{color:var(--green)}
+
+/* BOTTOM CTA */
+.bottom-cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;background:var(--white);border-top:1px solid var(--gray-200);padding:10px 12px;z-index:30}
+.cta-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cta-total-label{font-size:11px;color:var(--gray-400)}
+.cta-total-val{font-size:16px;font-weight:600;color:var(--gray-800);font-family:var(--mono)}
+.cta-btns{display:flex;gap:8px}
+.btn-cash{flex:1;padding:12px;background:var(--green);color:white;border:none;border-radius:var(--r-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-cash svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-credit{flex:1;padding:12px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-credit svg{width:14px;height:14px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* IMPORT LAST ORDER POPUP */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:60;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.popup-overlay.open{display:flex}
+.popup-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.popup-handle-row{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.popup-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px}
+.popup-close{width:28px;height:28px;background:var(--gray-100);border-radius:50%;border:none;cursor:pointer;font-size:15px;color:var(--gray-600);display:flex;align-items:center;justify-content:center}
+.popup-header{padding:10px 16px 12px;border-bottom:1px solid var(--gray-100);flex-shrink:0}
+.popup-title{font-size:15px;font-weight:600;color:var(--gray-800)}
+.popup-sub{font-size:11px;color:var(--gray-400);margin-top:2px}
+.popup-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 16px}
+.popup-body::-webkit-scrollbar{display:none}
+
+/* IMPORT SKU ITEM */
+.import-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.import-item:last-child{border-bottom:none}
+.imp-img{width:40px;height:40px;border-radius:7px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.imp-info{flex:1}
+.imp-name{font-size:13px;font-weight:500;color:var(--gray-800)}
+.imp-meta{font-size:11px;color:var(--gray-400);margin-top:1px}
+.imp-add{padding:5px 12px;background:var(--blue-light);color:var(--blue);border:none;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.imp-add.added{background:var(--green-bg);color:var(--green)}
+.popup-footer{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--gray-100);flex-shrink:0;background:var(--white)}
+.add-all-btn{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* ORDER CONFIRM OVERLAY */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:70;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.confirm-overlay.open{display:flex}
+.confirm-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.25s ease}
+.confirm-content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 16px}
+.confirm-content::-webkit-scrollbar{display:none}
+.confirm-footer{flex-shrink:0;padding:12px 20px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--gray-100);background:var(--white)}
+.confirm-icon{width:56px;height:56px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.confirm-icon svg{width:28px;height:28px;stroke:var(--green);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.confirm-title{font-size:17px;font-weight:600;color:var(--gray-800);text-align:center;margin-bottom:2px}
+.confirm-sub{font-size:12px;color:var(--gray-400);text-align:center;margin-bottom:16px}
+.confirm-type-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;margin:0 auto 16px;display:flex;width:fit-content}
+.badge-cash{background:var(--green-bg);color:var(--green)}
+.badge-credit{background:var(--blue-pale);color:var(--blue)}
+.amount-section{background:var(--gray-50);border-radius:var(--r-md);padding:12px 14px;margin-bottom:14px}
+.amount-label{font-size:10px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.amount-input-wrap{display:flex;align-items:center;gap:8px}
+.rupee-sign{font-size:18px;font-weight:600;color:var(--gray-800);font-family:var(--mono)}
+.amount-input{flex:1;border:none;background:none;font-size:22px;font-weight:600;color:var(--gray-800);font-family:var(--mono);outline:none;min-width:0}
+.balance-note{font-size:11px;color:var(--gray-400);margin-top:4px}
+.balance-note span{color:var(--orange);font-weight:500}
+.confirm-done-btn{width:100%;padding:13px;background:var(--green);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.confirm-done-btn.credit-btn{background:var(--blue)}
+
+/* OFFER DETAIL POPUP same pattern */
+.offer-detail-body{padding:16px}
+.offer-detail-title{font-size:14px;font-weight:600;color:var(--orange);margin-bottom:6px}
+.offer-detail-desc{font-size:12px;color:var(--gray-600);line-height:1.6;margin-bottom:10px;padding:8px 10px;background:#FFFBF5;border-radius:7px}
+.offer-script{padding:9px 12px;background:var(--orange-bg);border-radius:7px;border-left:3px solid #EA580C;font-size:12px;color:var(--orange);font-style:italic;line-height:1.5}
+
+/* ═══════ SUCCESS POPUP ═══════ */
+.success-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:80;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.success-overlay.open{display:flex}
+.success-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.3s cubic-bezier(.22,1,.36,1)}
+.success-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0}
+.success-scroll::-webkit-scrollbar{display:none}
+
+/* Success Header */
+.success-header{background:linear-gradient(135deg,#F0FDF4 0%,#DCFCE7 50%,#F0FDF4 100%);padding:20px 20px 16px;text-align:center;position:relative;overflow:hidden;border-radius:20px 20px 0 0}
+.success-header::before{content:'';position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(34,197,94,0.08);top:-40px;right:-20px}
+.success-header::after{content:'';position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(34,197,94,0.06);bottom:-20px;left:-10px}
+.sh-row{display:flex;align-items:center;gap:12px;justify-content:center;position:relative;z-index:2}
+.sh-check{width:44px;height:44px;border-radius:50%;background:#22C55E;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(34,197,94,0.35);animation:popIn 0.4s cubic-bezier(.22,1,.36,1) 0.2s both}
+.sh-check svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.sh-text{text-align:left}
+.sh-title{font-size:16px;font-weight:600;color:var(--gray-800)}
+.sh-sub{font-size:11px;color:var(--gray-600);margin-top:2px;line-height:1.3}
+.sh-bag{width:42px;height:42px;position:relative;animation:bagBounce 0.6s cubic-bezier(.22,1,.36,1) 0.4s both}
+@keyframes bagBounce{from{transform:scale(0) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.sh-bag-inner{font-size:32px}
+.sh-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gray-600);z-index:3}
+
+/* Store Info Row */
+.si-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--gray-100)}
+.si-avatar{width:40px;height:40px;border-radius:10px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.si-info{flex:1}
+.si-name{font-size:13px;font-weight:600;color:var(--gray-800)}
+.si-meta{font-size:10px;color:var(--gray-400);margin-top:2px;display:flex;align-items:center;gap:4px}
+.si-badge{font-size:9px;font-weight:600;padding:2px 6px;border-radius:20px;background:var(--green-bg);color:var(--green)}
+.si-type{font-size:9px;padding:2px 6px;border-radius:20px;background:var(--gray-100);color:var(--gray-600)}
+.si-addr{font-size:10px;color:var(--gray-400);text-align:right;max-width:110px;line-height:1.3}
+
+/* Optimization Section */
+.opt-section{padding:14px 16px}
+.opt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.opt-title{font-size:13px;font-weight:600;color:var(--gray-800)}
+.opt-help{font-size:10px;color:var(--gray-400);line-height:1.3;max-width:200px}
+.opt-ring-wrap{display:flex;align-items:center;gap:6px}
+.opt-ring{position:relative;width:42px;height:42px}
+.opt-ring svg{width:42px;height:42px;transform:rotate(-90deg)}
+.opt-ring-bg{fill:none;stroke:var(--gray-100);stroke-width:4}
+.opt-ring-fill{fill:none;stroke:#22C55E;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.opt-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--green)}
+.opt-label{font-size:10px;font-weight:500;color:var(--green)}
+
+/* Photo Upload */
+.photo-section{padding:0 16px 12px}
+.photo-upload-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--gray-50);border-radius:10px;border:1px solid var(--gray-100)}
+.pu-left{display:flex;align-items:center;gap:10px}
+.pu-icon{width:32px;height:32px;border-radius:8px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:15px}
+.pu-text .pu-title{font-size:12px;font-weight:600;color:var(--gray-800)}
+.pu-text .pu-sub{font-size:10px;color:var(--gray-400);margin-top:1px}
+.pu-btn{padding:6px 14px;background:var(--white);border:1.5px solid var(--blue);border-radius:8px;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:4px}
+
+/* Photo Placeholder */
+.photo-placeholder{margin:8px 16px 0;padding:16px;border:2px dashed var(--gray-200);border-radius:12px;text-align:center}
+.pp-icon{width:36px;height:36px;border-radius:50%;background:var(--gray-50);display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.pp-icon svg{width:18px;height:18px;stroke:var(--gray-400);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pp-text{font-size:11px;font-weight:500;color:var(--gray-600)}
+.pp-hint{font-size:9px;color:var(--gray-400);margin-top:2px}
+
+/* Optimization Tips */
+.opt-tips{padding:10px 16px}
+.opt-tip{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-100)}
+.opt-tip:last-child{border-bottom:none}
+.ot-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.ot-blue{background:var(--blue-pale)}
+.ot-orange{background:var(--orange-bg)}
+.ot-green{background:var(--green-bg)}
+.ot-text{font-size:11.5px;color:var(--gray-600);line-height:1.4;padding-top:3px}
+
+/* Info Banner */
+.opt-banner{margin:4px 16px 6px;padding:8px 12px;background:var(--blue-pale);border-radius:8px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--blue);font-weight:500}
+.opt-banner svg{width:14px;height:14px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0}
+
+/* Success Footer */
+.success-footer{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid var(--gray-100);flex-shrink:0;background:var(--white)}
+.sf-later{flex:1;padding:13px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:13px;font-weight:600;color:var(--gray-600);cursor:pointer;font-family:var(--font);text-align:center}
+.sf-start{flex:1.3;padding:13px 14px 10px;background:linear-gradient(135deg,#1557C0,#1E6FE6);color:white;border:none;border-radius:var(--r-md);cursor:pointer;font-family:var(--font);text-align:center;box-shadow:0 4px 14px rgba(21,87,192,0.3)}
+.sf-start-main{font-size:13px;font-weight:600}
+.sf-start-sub{font-size:9px;opacity:0.7;margin-top:2px}
+
+/* Confetti */
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(80px) rotate(360deg);opacity:0}}
+.confetti{position:absolute;width:6px;height:6px;border-radius:1px;animation:confettiFall 1.5s ease forwards}
+.success-order-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:8px}
+.sob-cash{background:#DCFCE7;color:#15803D}
+.sob-credit{background:#E0E7FF;color:#3730A3}
+
+/* Disabled state for Start Optimization */
+.sf-start.disabled{background:linear-gradient(135deg,#94A3B8,#CBD5E1);box-shadow:none;pointer-events:none;opacity:0.7}
+
+/* Retake Photo button */
+.retake-btn{display:none;margin:6px 16px 0;padding:8px 14px;background:var(--white);border:1.5px solid var(--blue);border-radius:8px;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:var(--font);text-align:center;width:calc(100% - 32px)}
+
+/* 100% Complete State */
+.opt-complete{display:none;padding:20px 16px;text-align:center}
+.opt-complete-ring{width:64px;height:64px;position:relative;margin:0 auto 10px}
+.opt-complete-ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.opt-complete-ring .opt-ring-bg{stroke-width:5}
+.opt-complete-ring .opt-ring-fill{stroke-width:5;stroke:#22C55E}
+.opt-complete-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--green)}
+.opt-complete-title{font-size:15px;font-weight:600;color:var(--gray-800);margin-bottom:4px}
+.opt-complete-sub{font-size:11px;color:var(--gray-400)}
+
+/* FEEDBACK POPUP */
+.fb-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:90;display:none;align-items:flex-end;justify-content:center;max-width:390px;left:50%;transform:translateX(-50%)}
+.fb-overlay.open{display:flex}
+.fb-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:100%;height:90dvh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp 0.25s ease}
+.fb-handle-row{padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.fb-handle{width:36px;height:4px;background:var(--gray-200);border-radius:2px}
+.fb-close{width:28px;height:28px;background:var(--gray-100);border-radius:50%;border:none;cursor:pointer;font-size:15px;color:var(--gray-600);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb-header{padding:10px 16px 12px;border-bottom:1px solid var(--gray-100);flex-shrink:0}
+.fb-title{font-size:15px;font-weight:600;color:var(--gray-800);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.fb-sub{font-size:11px;color:var(--gray-400)}
+.fb-content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.fb-content::-webkit-scrollbar{display:none}
+.fb-label{font-size:10px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px}
+.fb-pill-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.fb-pill{display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:20px;border:1.5px solid var(--gray-200);background:var(--white);font-size:12px;font-weight:500;color:var(--gray-600);cursor:pointer;transition:all 0.15s;user-select:none;flex:1 1 calc(50% - 4px);max-width:calc(50% - 4px);line-height:1.3}
+.fb-pill span{font-size:13px;line-height:1;flex-shrink:0}
+.fb-pill.selected{border-color:var(--blue);background:var(--blue-pale);color:var(--blue)}
+.fb-textarea{width:100%;min-height:72px;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:12px;color:var(--gray-800);font-family:var(--font);resize:none;outline:none;background:var(--white);line-height:1.6}
+.fb-textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(30,111,230,0.08)}
+.fb-textarea::placeholder{color:var(--gray-400)}
+.fb-footer{flex-shrink:0;background:var(--white);padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--gray-200)}
+.fb-done-btn{width:100%;padding:13px;background:var(--blue);color:white;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <button class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="header-info">
+        <div class="page-title">Take Order</div>
+        <div class="store-sub">Mahadev General Store · Kothrud</div>
+      </div>
+      <div class="cart-count-btn" id="cartIndicator">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        <span id="cartCount">4</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="search-row">
+      <div class="search-box" style="position:relative;">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="searchInput" placeholder="Search SKU, brand or number…" oninput="handleSearch(this.value)" onfocus="showSearchResults()" onblur="hideSearchResults()">
+      </div>
+      <button class="import-btn" onclick="openImport()">📋 Last Order</button>
+    </div>
+    <!-- Search results -->
+    <div class="search-results" id="searchResults">
+      <div class="sr-item" onmousedown="addFromSearch('Parle-G Biscuit 800g','🍪','₹22/pack','Pack',22)">
+        <div class="sr-thumb">🍪</div>
+        <div class="sr-info">
+          <div class="sr-name">Parle-G Biscuit 800g</div>
+          <div class="sr-meta">Parle · SKU #4421 · Pack of 12</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="sr-price">₹22</div>
+          <button class="sr-add">Add</button>
+        </div>
+      </div>
+      <div class="sr-item" onmousedown="addFromSearch('Sunsilk Shampoo 180ml','🧴','₹78/btl','Bottle',78)">
+        <div class="sr-thumb">🧴</div>
+        <div class="sr-info">
+          <div class="sr-name">Sunsilk Shampoo 180ml</div>
+          <div class="sr-meta">HUL · SKU #2210 · Per bottle</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="sr-price">₹78</div>
+          <button class="sr-add">Add</button>
+        </div>
+      </div>
+      <div class="sr-item" onmousedown="addFromSearch('Thums Up 600ml','🥤','₹38/btl','Bottle',38)">
+        <div class="sr-thumb">🥤</div>
+        <div class="sr-info">
+          <div class="sr-name">Thums Up 600ml</div>
+          <div class="sr-meta">Coca-Cola · SKU #3301 · Per bottle</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="sr-price">₹38</div>
+          <button class="sr-add">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCROLL -->
+  <div class="scroll" id="mainScroll">
+
+    <!-- ACTIVE OFFERS -->
+    <div class="sec-label">Active Offers</div>
+    <div class="offers-strip">
+      <div class="offer-chip" onclick="openOfferDetail('S-001','🎁 Buy 12 Juice — Get 2 Free (S-001)','Scheme S-001 valid till May 31. A-segment outlet fully eligible. 2 free units worth ₹96 credited to distributor account within 30 days.','\"12 juice lo aaj — 2 free milenge, ₹96 ka seedha faayda aur summer stock bhi ho jaayega.\"')">
+        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+        Buy 12 Juice → 2 Free
+      </div>
+      <div class="offer-chip" onclick="openOfferDetail('S-002','🛒 Spend ₹5,000 Today — 10% Off Next Order','No active purchase threshold met yet. ₹5,000 order unlocks 10% discount on next visit — valid this month only.','\"Aaj ₹5,000 ka order karo — agli baar 10% off milega, Maggie aur juice dono daal do.\"')">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        ₹5K → 10% off next
+      </div>
+      <div class="offer-chip" onclick="openOfferDetail('S-003','💊 2 Cases ORS — 10% Off Invoice (S-002)','Scheme S-002 active April 1 to June 30. Minimum 2 cases to unlock — discount applied directly at invoice.','\"ORS pe 10% off seedha bill mein katega — 2 case lo aaj, settlement ka wait nahi karna.\"')">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        ORS 2 cases → 10% off
+      </div>
+    </div>
+
+    <!-- CART ITEMS -->
+    <div class="sec-label" id="cartLabel">In Cart · 4 SKUs</div>
+    <div id="cartItems">
+
+      <!-- MAGGI with scheme nudge -->
+      <div class="sku-card" id="card-maggi">
+        <div class="nudge nudge-green">
+          <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/></svg>
+          Add 2 more cartons → get 1 FREE (S-001 unlocks)
+          <span class="nudge-cta" onclick="addQty('maggi')">+2</span>
+        </div>
+        <div class="sku-row">
+          <div class="sku-img">🍜<span class="sku-badge">Hot</span></div>
+          <div class="sku-info">
+            <div class="sku-name">Maggie 2-Min Noodles</div>
+            <div class="sku-size">70g × 12 packs/carton</div>
+            <div class="sku-price">₹120/carton · Total: <strong id="maggi-total">₹1,200</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="qty-ctrl">
+              <button class="qty-btn minus" onclick="changeQty('maggi',-1)">−</button>
+              <span class="qty-val" id="maggi-qty">10</span>
+              <button class="qty-btn plus" onclick="changeQty('maggi',1)">+</button>
+            </div>
+            <div class="sku-unit-label">cartons</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUICE with upsell nudge -->
+      <div class="sku-card" id="card-juice">
+        <div class="nudge nudge-orange">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          At 10 units — add 2 more to hit Buy 12 Get 2 Free
+          <span class="nudge-cta" onclick="addQty('juice')">+2</span>
+        </div>
+        <div class="sku-row">
+          <div class="sku-img">🧃</div>
+          <div class="sku-info">
+            <div class="sku-name">Real Juice 200ml</div>
+            <div class="sku-size">200ml × 24 bottles/case</div>
+            <div class="sku-price">₹48/case · Total: <strong id="juice-total">₹480</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="qty-ctrl">
+              <button class="qty-btn minus" onclick="changeQty('juice',-1)">−</button>
+              <span class="qty-val" id="juice-qty">10</span>
+              <button class="qty-btn plus" onclick="changeQty('juice',1)">+</button>
+            </div>
+            <div class="sku-unit-label">cases</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOTHPASTE with cross-sell nudge -->
+      <div class="sku-card" id="card-tp">
+        <div class="nudge nudge-blue">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Toothbrush sells 3× with paste — add it?
+          <span class="nudge-cta" onclick="addToCart('tbr')">Add</span>
+        </div>
+        <div class="sku-row">
+          <div class="sku-img">🪥</div>
+          <div class="sku-info">
+            <div class="sku-name">Colgate Strong Teeth</div>
+            <div class="sku-size">100g × 12 tubes/box</div>
+            <div class="sku-price">₹52/box · Total: <strong id="tp-total">₹260</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="qty-ctrl">
+              <button class="qty-btn minus" onclick="changeQty('tp',-1)">−</button>
+              <span class="qty-val" id="tp-qty">5</span>
+              <button class="qty-btn plus" onclick="changeQty('tp',1)">+</button>
+            </div>
+            <div class="sku-unit-label">boxes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BISCUIT with seasonal nudge -->
+      <div class="sku-card" id="card-biscuit">
+        <div class="sku-row">
+          <div class="sku-img">🍪</div>
+          <div class="sku-info">
+            <div class="sku-name">Parle-G Biscuits</div>
+            <div class="sku-size">800g × 12 packs/carton</div>
+            <div class="sku-price">₹88/carton · Total: <strong id="biscuit-total">₹440</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="qty-ctrl">
+              <button class="qty-btn minus" onclick="changeQty('biscuit',-1)">−</button>
+              <span class="qty-val" id="biscuit-qty">5</span>
+              <button class="qty-btn plus" onclick="changeQty('biscuit',1)">+</button>
+            </div>
+            <div class="sku-unit-label">cartons</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasonal nudge card — cold drink -->
+      <div class="sku-card" id="colddrink-nudge" style="border:1.5px dashed #93C5FD;background:var(--blue-pale)">
+        <div class="sku-row">
+          <div class="sku-img" style="background:var(--blue-light)">🥤</div>
+          <div class="sku-info">
+            <div class="sku-name" style="color:var(--blue-dark)">☀️ Add Cold Drinks?</div>
+            <div class="sku-size" style="color:var(--blue)">Summer peak in 3 weeks — 6 nearby outlets already stocked</div>
+          </div>
+          <button onclick="addToCart('colddrink')" style="padding:6px 12px;background:var(--blue);color:white;border:none;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);flex-shrink:0">Add</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="sec-label" style="margin-top:8px">Order Summary</div>
+    <div class="order-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="subtotalVal">₹2,380</span></div>
+      <div class="summary-row discount"><span>🎁 Scheme discount (est.)</span><span>−₹0</span></div>
+      <div class="summary-row"><span>SKUs in order</span><span>4</span></div>
+      <div class="summary-row"><span>Order Total</span><span id="totalVal">₹2,380</span></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM CTA -->
+  <div class="bottom-cta">
+    <div class="cta-total-row">
+      <span class="cta-total-label">Order Total</span>
+      <span class="cta-total-val" id="bottomTotal">₹2,380</span>
+    </div>
+    <div class="cta-btns">
+      <button class="btn-cash" onclick="openConfirm('cash')">
+        <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        Cash Order
+      </button>
+      <button class="btn-credit" onclick="openConfirm('credit')">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        Credit Order
+      </button>
+    </div>
+  </div>
+
+  <!-- IMPORT LAST ORDER POPUP -->
+  <div class="popup-overlay" id="importPopup" onclick="handleOverlayClick(event,'importPopup')">
+    <div class="popup-sheet">
+      <div class="popup-handle-row">
+        <div class="popup-handle"></div>
+        <button class="popup-close" onclick="closePopup('importPopup')">✕</button>
+      </div>
+      <div class="popup-header">
+        <div class="popup-title">📋 Last Order — Feb 23</div>
+        <div class="popup-sub">₹5,800 · 6 SKUs · Tap to add individually or use Add All</div>
+      </div>
+      <div class="popup-body">
+        <div class="import-item">
+          <div class="imp-img">🍜</div>
+          <div class="imp-info">
+            <div class="imp-name">Maggie 2-Min Noodles</div>
+            <div class="imp-meta">12 cartons · ₹1,440</div>
+          </div>
+          <button class="imp-add" id="imp-maggi" onclick="importSKU('imp-maggi','Maggie')">Add</button>
+        </div>
+        <div class="import-item">
+          <div class="imp-img">🧃</div>
+          <div class="imp-info">
+            <div class="imp-name">Real Juice 200ml</div>
+            <div class="imp-meta">8 cases · ₹384</div>
+          </div>
+          <button class="imp-add" id="imp-juice" onclick="importSKU('imp-juice','Juice')">Add</button>
+        </div>
+        <div class="import-item">
+          <div class="imp-img">🍪</div>
+          <div class="imp-info">
+            <div class="imp-name">Parle-G Biscuits</div>
+            <div class="imp-meta">6 cartons · ₹528</div>
+          </div>
+          <button class="imp-add" id="imp-biscuit" onclick="importSKU('imp-biscuit','Biscuit')">Add</button>
+        </div>
+        <div class="import-item">
+          <div class="imp-img">🪥</div>
+          <div class="imp-info">
+            <div class="imp-name">Colgate Strong Teeth</div>
+            <div class="imp-meta">4 boxes · ₹208</div>
+          </div>
+          <button class="imp-add" id="imp-tp" onclick="importSKU('imp-tp','Paste')">Add</button>
+        </div>
+        <div class="import-item">
+          <div class="imp-img">🧴</div>
+          <div class="imp-info">
+            <div class="imp-name">Dove Shampoo 340ml</div>
+            <div class="imp-meta">3 bottles · ₹594</div>
+          </div>
+          <button class="imp-add" id="imp-shampoo" onclick="importSKU('imp-shampoo','Shampoo')">Add</button>
+        </div>
+        <div class="import-item">
+          <div class="imp-img">🧼</div>
+          <div class="imp-info">
+            <div class="imp-name">Lux Soap 125g (12pk)</div>
+            <div class="imp-meta">2 packs · ₹312</div>
+          </div>
+          <button class="imp-add" id="imp-soap" onclick="importSKU('imp-soap','Soap')">Add</button>
+        </div>
+      </div>
+      <div class="popup-footer">
+        <button class="add-all-btn" onclick="addAllImport()">Add All 6 SKUs to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFER DETAIL POPUP -->
+  <div class="popup-overlay" id="offerPopup" onclick="handleOverlayClick(event,'offerPopup')">
+    <div class="popup-sheet" style="max-height:50vh">
+      <div class="popup-handle-row">
+        <div class="popup-handle"></div>
+        <button class="popup-close" onclick="closePopup('offerPopup')">✕</button>
+      </div>
+      <div class="offer-detail-body">
+        <div class="offer-detail-title" id="offerTitle"></div>
+        <div class="offer-detail-desc" id="offerDesc"></div>
+        <div class="offer-script" id="offerScript"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER CONFIRM OVERLAY -->
+  <div class="confirm-overlay" id="confirmOverlay" onclick="handleOverlayClick(event,'confirmOverlay')">
+    <div class="confirm-sheet" onclick="event.stopPropagation()">
+      <div class="confirm-content">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="confirm-title" id="confirmTitle">Order Confirmed!</div>
+        <div class="confirm-sub" id="confirmSub">Mahadev General Store · 4 SKUs</div>
+        <div class="confirm-type-badge" id="confirmBadge"></div>
+        <div class="amount-section">
+          <div class="amount-label" id="amountLabel">Amount Collected (₹)</div>
+          <div class="amount-input-wrap">
+            <span class="rupee-sign">₹</span>
+            <input class="amount-input" id="amountInput" type="number" inputmode="numeric" placeholder="0" oninput="updateBalance()">
+          </div>
+          <div class="balance-note" id="balanceNote"></div>
+        </div>
+      </div>
+      <div class="confirm-footer">
+        <button class="confirm-done-btn" id="confirmDoneBtn" onclick="finalizeDone()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SUCCESS POPUP ═══════ -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-sheet">
+      <div class="success-scroll">
+
+        <!-- Success Header -->
+        <div class="success-header" id="successHeader">
+          <button class="sh-close" onclick="closeSuccess()">✕</button>
+          <div class="sh-row">
+            <div class="sh-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="sh-text">
+              <div class="sh-title">Order placed successfully!</div>
+              <div class="sh-sub">Great job! Now optimize the store to unlock full potential.</div>
+            </div>
+            <div class="sh-bag"><span class="sh-bag-inner">🛍️</span></div>
+          </div>
+          <div class="success-order-badge" id="successBadgeType"></div>
+        </div>
+
+        <!-- Store Info -->
+        <div class="si-row">
+          <div class="si-avatar">🏪</div>
+          <div class="si-info">
+            <div class="si-name">Mahadev General Store</div>
+            <div class="si-meta">
+              <span class="si-badge">A</span>
+              <span class="si-type">🏬 High Kirana</span>
+            </div>
+          </div>
+          <div class="si-addr">Shop 4, Kothrud<br>Main Road, Pune</div>
+        </div>
+
+        <!-- Store Optimization -->
+        <div class="opt-section">
+          <div class="opt-header">
+            <div>
+              <div class="opt-title">Store Optimization ⓘ</div>
+              <div class="opt-help">Help retailer place right products at the right place</div>
+            </div>
+            <div class="opt-ring-wrap">
+              <div class="opt-ring">
+                <svg viewBox="0 0 42 42">
+                  <circle class="opt-ring-bg" cx="21" cy="21" r="17"/>
+                  <circle class="opt-ring-fill" id="optRingFill" cx="21" cy="21" r="17" stroke-dasharray="106.8" stroke-dashoffset="42.72"/>
+                </svg>
+                <div class="opt-pct">60%</div>
+              </div>
+              <div class="opt-label">Optimized</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="photo-section">
+          <div class="photo-upload-row">
+            <div class="pu-left">
+              <div class="pu-icon">📸</div>
+              <div class="pu-text">
+                <div class="pu-title">Store Front Photo</div>
+                <div class="pu-sub">Capture store front for records</div>
+              </div>
+            </div>
+            <button class="pu-btn" onclick="triggerPhotoUpload()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload Photo
+            </button>
+          </div>
+        </div>
+
+        <!-- Photo Placeholder -->
+        <div class="photo-placeholder" id="photoPlaceholder">
+          <div class="pp-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div class="pp-text">No photo uploaded yet</div>
+          <div class="pp-hint">Please upload store front photo to continue<br>Accepted formats: JPG, PNG · Max size: 5MB</div>
+        </div>
+
+        <!-- Optimization Tips (hidden initially) -->
+        <div class="opt-tips" id="optTips" style="display:none">
+          <div class="opt-tip">
+            <div class="ot-icon ot-orange">🍫</div>
+            <div class="ot-text">Move Maggie & biscuits to <strong>eye level shelf</strong> — increases impulse picks by 40%</div>
+          </div>
+          <div class="opt-tip">
+            <div class="ot-icon ot-blue">🧊</div>
+            <div class="ot-text">Place chiller <strong>near entrance</strong> for summer impulse — cold drinks sell 2× faster at entry</div>
+          </div>
+          <div class="opt-tip">
+            <div class="ot-icon ot-green">📷</div>
+            <div class="ot-text">Upload fresh shelf photo — <strong>last one 17 days old</strong>, helps track planogram compliance</div>
+          </div>
+        </div>
+
+        <!-- Info Banner (hidden initially) -->
+        <div class="opt-banner" id="optBanner" style="display:none">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Optimize the store to unlock full credit and grow more!
+        </div>
+
+        <!-- Retake Photo Button (hidden initially) -->
+        <button class="retake-btn" id="retakeBtn" onclick="retakePhoto()">📸 Retake Store Photo</button>
+
+        <!-- 100% Optimized State (hidden initially) -->
+        <div class="opt-complete" id="optComplete">
+          <div class="opt-complete-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="opt-ring-bg" cx="32" cy="32" r="26"/>
+              <circle class="opt-ring-fill" cx="32" cy="32" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+            </svg>
+            <div class="opt-complete-pct">100%</div>
+          </div>
+          <div class="opt-complete-title">🎉 Your store is 100% optimized!</div>
+          <div class="opt-complete-sub">Great work! All recommendations have been applied.</div>
+        </div>
+
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="success-footer" id="successFooter">
+        <button class="sf-later" onclick="openFeedback()">Maybe Later</button>
+        <button class="sf-start disabled" id="startOptBtn" onclick="startOptimization()">
+          <div class="sf-start-main">Start Optimization</div>
+          <div class="sf-start-sub" id="startOptSub">Upload photo to continue</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FEEDBACK POPUP ── -->
+  <div class="fb-overlay" id="feedbackOverlay" onclick="if(event.target===this)closeFeedback()">
+    <div class="fb-sheet" onclick="event.stopPropagation()">
+      <div class="fb-handle-row">
+        <div class="fb-handle"></div>
+        <button class="fb-close" onclick="closeFeedback()">✕</button>
+      </div>
+      <div class="fb-header">
+        <div class="fb-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          Visit Feedback
+        </div>
+        <div class="fb-sub">Mahadev General Store · Order placed ✓</div>
+      </div>
+      <div class="fb-content">
+        <div class="fb-label">How was the visit?</div>
+        <div class="fb-pill-grid">
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>😊</span> Positive response</div>
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>🤝</span> Owner cooperative</div>
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>📦</span> Stocked well</div>
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>⚠️</span> Shelf space issue</div>
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>💬</span> Asked about schemes</div>
+          <div class="fb-pill" onclick="this.classList.toggle('selected')"><span>📋</span> Other feedback</div>
+        </div>
+        <div class="fb-label">Notes (optional)</div>
+        <textarea class="fb-textarea" id="feedbackNote" placeholder="Add any observations or notes about this visit…"></textarea>
+      </div>
+      <div class="fb-footer">
+        <button class="fb-done-btn" onclick="submitFeedback()">✓ Mark Done & Go Back</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──
+const skus = {
+  maggi:   { qty: 10, price: 120, unit: 'cartons' },
+  juice:   { qty: 10, price: 48,  unit: 'cases'   },
+  tp:      { qty: 5,  price: 52,  unit: 'boxes'   },
+  biscuit: { qty: 5,  price: 88,  unit: 'cartons' },
+};
+
+function getTotal() {
+  return Object.values(skus).reduce((s, v) => s + v.qty * v.price, 0);
+}
+
+function updateUI() {
+  document.getElementById('maggi-qty').textContent = skus.maggi.qty;
+  document.getElementById('maggi-total').textContent = '₹' + (skus.maggi.qty * skus.maggi.price).toLocaleString('en-IN');
+  document.getElementById('juice-qty').textContent = skus.juice.qty;
+  document.getElementById('juice-total').textContent = '₹' + (skus.juice.qty * skus.juice.price).toLocaleString('en-IN');
+  document.getElementById('tp-qty').textContent = skus.tp.qty;
+  document.getElementById('tp-total').textContent = '₹' + (skus.tp.qty * skus.tp.price).toLocaleString('en-IN');
+  document.getElementById('biscuit-qty').textContent = skus.biscuit.qty;
+  document.getElementById('biscuit-total').textContent = '₹' + (skus.biscuit.qty * skus.biscuit.price).toLocaleString('en-IN');
+
+  const total = getTotal();
+  const fmt = '₹' + total.toLocaleString('en-IN');
+  document.getElementById('subtotalVal').textContent = fmt;
+  document.getElementById('totalVal').textContent = fmt;
+  document.getElementById('bottomTotal').textContent = fmt;
+  document.getElementById('cartCount').textContent = Object.keys(skus).length;
+  document.getElementById('cartLabel').textContent = 'In Cart · ' + Object.keys(skus).length + ' SKUs';
+}
+
+function changeQty(key, delta) {
+  skus[key].qty = Math.max(0, skus[key].qty + delta);
+  if (skus[key].qty === 0) {
+    document.getElementById('card-' + key)?.remove();
+    delete skus[key];
+  }
+  updateUI();
+}
+
+function addQty(key) {
+  skus[key].qty += 2;
+  updateUI();
+}
+
+let cartCount = Object.keys(skus).length;
+function addToCart(type) {
+  if (type === 'colddrink') {
+    document.getElementById('colddrink-nudge')?.remove();
+    skus['colddrink'] = { qty: 6, price: 38, unit: 'bottles' };
+    const el = document.createElement('div');
+    el.className = 'sku-card';
+    el.id = 'card-colddrink';
+    el.innerHTML = `<div class="sku-row">
+      <div class="sku-img">🥤</div>
+      <div class="sku-info">
+        <div class="sku-name">Thums Up 600ml</div>
+        <div class="sku-size">600ml × 24 btl/case</div>
+        <div class="sku-price">₹38/btl · Total: <strong id="colddrink-total">₹228</strong></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="qty-ctrl">
+          <button class="qty-btn minus" onclick="changeQty('colddrink',-1)">−</button>
+          <span class="qty-val" id="colddrink-qty">6</span>
+          <button class="qty-btn plus" onclick="changeQty('colddrink',1)">+</button>
+        </div>
+        <div class="sku-unit-label">bottles</div>
+      </div>
+    </div>`;
+    document.getElementById('cartItems').insertBefore(el, document.getElementById('colddrink-nudge'));
+    updateUI();
+  } else if (type === 'tbr') {
+    skus['tbr'] = { qty: 5, price: 18, unit: 'units' };
+    const el = document.createElement('div');
+    el.className = 'sku-card';
+    el.id = 'card-tbr';
+    el.innerHTML = `<div class="sku-row">
+      <div class="sku-img">🪥</div>
+      <div class="sku-info">
+        <div class="sku-name">Colgate Toothbrush (med)</div>
+        <div class="sku-size">Per unit</div>
+        <div class="sku-price">₹18/unit · Total: <strong id="tbr-total">₹90</strong></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="qty-ctrl">
+          <button class="qty-btn minus" onclick="changeQty('tbr',-1)">−</button>
+          <span class="qty-val" id="tbr-qty">5</span>
+          <button class="qty-btn plus" onclick="changeQty('tbr',1)">+</button>
+        </div>
+        <div class="sku-unit-label">units</div>
+      </div>
+    </div>`;
+    document.querySelector('#card-tp .nudge')?.remove();
+    document.getElementById('cartItems').insertBefore(el, document.getElementById('card-tp').nextSibling);
+    updateUI();
+  }
+}
+
+// ── Search ──
+let searchTimeout;
+function handleSearch(val) {
+  clearTimeout(searchTimeout);
+  if (val.length < 2) { document.getElementById('searchResults').classList.remove('open'); return; }
+  searchTimeout = setTimeout(() => {
+    document.getElementById('searchResults').classList.add('open');
+  }, 200);
+}
+function showSearchResults() {
+  if (document.getElementById('searchInput').value.length >= 2)
+    document.getElementById('searchResults').classList.add('open');
+}
+function hideSearchResults() {
+  setTimeout(() => document.getElementById('searchResults').classList.remove('open'), 200);
+}
+function addFromSearch(name, emoji, priceStr, unit, price) {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResults').classList.remove('open');
+  showToast('Added ' + name + ' to cart');
+}
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {position:'fixed',top:'100px',left:'50%',transform:'translateX(-50%)',background:'#1E293B',color:'white',padding:'8px 16px',borderRadius:'20px',fontSize:'12px',fontWeight:'500',zIndex:'200',whiteSpace:'nowrap',fontFamily:'var(--font)'});
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ── Import Popup ──
+function openPopup(id) { document.getElementById(id).classList.add('open'); }
+function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+function handleOverlayClick(e, id) { if (e.target === document.getElementById(id)) closePopup(id); }
+function openImport() { openPopup('importPopup'); }
+function importSKU(btnId, name) {
+  const btn = document.getElementById(btnId);
+  btn.textContent = '✓ Added';
+  btn.classList.add('added');
+  btn.disabled = true;
+  showToast(name + ' added to cart');
+}
+function addAllImport() {
+  ['imp-maggi','imp-juice','imp-biscuit','imp-tp','imp-shampoo','imp-soap'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn && !btn.disabled) { btn.textContent = '✓ Added'; btn.classList.add('added'); btn.disabled = true; }
+  });
+  setTimeout(() => closePopup('importPopup'), 600);
+  showToast('All 6 SKUs added to cart');
+}
+
+// ── Offer Detail ──
+function openOfferDetail(id, title, desc, script) {
+  document.getElementById('offerTitle').textContent = title;
+  document.getElementById('offerDesc').textContent = desc;
+  document.getElementById('offerScript').textContent = script;
+  openPopup('offerPopup');
+}
+
+// ── Order Confirm ──
+let orderType = 'cash';
+function openConfirm(type) {
+  orderType = type;
+  const total = getTotal();
+  const badge = document.getElementById('confirmBadge');
+  const label = document.getElementById('amountLabel');
+  const btn = document.getElementById('confirmDoneBtn');
+  const inp = document.getElementById('amountInput');
+  inp.value = type === 'cash' ? total : '';
+  document.getElementById('confirmTitle').textContent = 'Order Confirmed!';
+  document.getElementById('confirmSub').textContent = 'Mahadev General Store · ' + Object.keys(skus).length + ' SKUs · ₹' + total.toLocaleString('en-IN');
+  if (type === 'cash') {
+    badge.className = 'confirm-type-badge badge-cash';
+    badge.textContent = '💵 Cash Order';
+    label.textContent = 'Amount Collected (₹)';
+    btn.className = 'confirm-done-btn';
+  } else {
+    badge.className = 'confirm-type-badge badge-credit';
+    badge.textContent = '📦 Credit Order';
+    label.textContent = 'Advance Collected (₹) — optional';
+    btn.className = 'confirm-done-btn credit-btn';
+  }
+  updateBalance();
+  openPopup('confirmOverlay');
+}
+function updateBalance() {
+  const total = getTotal();
+  const collected = parseFloat(document.getElementById('amountInput').value) || 0;
+  const note = document.getElementById('balanceNote');
+  if (orderType === 'cash') {
+    const bal = total - collected;
+    note.textContent = bal > 0 ? `Balance due: ₹${bal.toLocaleString('en-IN')}` : bal < 0 ? `Change to return: ₹${Math.abs(bal).toLocaleString('en-IN')}` : 'Fully settled ✓';
+    if (note.querySelector) {
+      note.style.color = bal > 0 ? 'var(--orange)' : 'var(--green)';
+    }
+  } else {
+    note.textContent = collected > 0 ? `Credit balance: ₹${(total - collected).toLocaleString('en-IN')}` : `Full ₹${total.toLocaleString('en-IN')} on credit`;
+  }
+}
+// ── Optimization Flow State ──
+let optStep = 0; // 0=initial, 1=photo uploaded, 2=suggestions shown, 3=retake done → 100%
+let photoUploaded = false;
+
+function finalizeDone() {
+  closePopup('confirmOverlay');
+  // Reset optimization state
+  optStep = 0;
+  photoUploaded = false;
+  resetSuccessPopup();
+  // Show the rich success popup
+  const badge = document.getElementById('successBadgeType');
+  const total = getTotal();
+  if (orderType === 'cash') {
+    badge.className = 'success-order-badge sob-cash';
+    badge.innerHTML = '💵 Cash · ₹' + total.toLocaleString('en-IN') + ' · ' + Object.keys(skus).length + ' SKUs';
+  } else {
+    badge.className = 'success-order-badge sob-credit';
+    badge.innerHTML = '📦 Credit · ₹' + total.toLocaleString('en-IN') + ' · ' + Object.keys(skus).length + ' SKUs';
+  }
+  spawnConfetti();
+  document.getElementById('successOverlay').classList.add('open');
+}
+
+function resetSuccessPopup() {
+  // Reset to Step 0: tips hidden, button disabled, placeholder shown
+  document.getElementById('optTips').style.display = 'none';
+  document.getElementById('optBanner').style.display = 'none';
+  document.getElementById('retakeBtn').style.display = 'none';
+  document.getElementById('optComplete').style.display = 'none';
+  document.getElementById('startOptBtn').classList.add('disabled');
+  document.getElementById('startOptSub').textContent = 'Upload photo to continue';
+  document.getElementById('successFooter').style.display = 'flex';
+  // Reset photo placeholder
+  const ph = document.getElementById('photoPlaceholder');
+  ph.style.display = 'block';
+  ph.innerHTML = '<div class="pp-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div class="pp-text">No photo uploaded yet</div><div class="pp-hint">Please upload store front photo to continue<br>Accepted formats: JPG, PNG · Max size: 5MB</div>';
+  // Show photo section and opt section
+  document.querySelector('.photo-section').style.display = 'block';
+  document.querySelector('.opt-section').style.display = 'block';
+  // Reset optimization ring to 60%
+  document.getElementById('optRingFill').setAttribute('stroke-dashoffset', '42.72');
+  document.querySelector('.opt-pct').textContent = '60%';
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('open');
+}
+
+function triggerPhotoUpload() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) {
+      const ph = document.getElementById('photoPlaceholder');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        ph.innerHTML = '<img src="' + ev.target.result + '" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover">';
+      };
+      reader.readAsDataURL(f);
+      photoUploaded = true;
+      // Enable Start Optimization
+      const btn = document.getElementById('startOptBtn');
+      btn.classList.remove('disabled');
+      document.getElementById('startOptSub').textContent = 'Analyze & optimize';
+      showToast('Photo uploaded ✓');
+    }
+  };
+  inp.click();
+}
+
+function startOptimization() {
+  if (!photoUploaded) return;
+  if (optStep === 0 || optStep === 1) {
+    // Step 2: Show suggestions with 60% score
+    optStep = 2;
+    document.getElementById('optTips').style.display = 'block';
+    document.getElementById('optBanner').style.display = 'flex';
+    document.getElementById('retakeBtn').style.display = 'block';
+    // Change button to show "Retake needed" state
+    document.getElementById('startOptBtn').classList.add('disabled');
+    document.getElementById('startOptSub').textContent = 'Retake photo to reach 100%';
+    // Scroll down to show tips
+    document.querySelector('.success-scroll').scrollTo({top:9999,behavior:'smooth'});
+  }
+}
+
+function retakePhoto() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.capture = 'environment';
+  inp.onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) {
+      const ph = document.getElementById('photoPlaceholder');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        ph.innerHTML = '<img src="' + ev.target.result + '" style="width:100%;border-radius:10px;max-height:180px;object-fit:cover">';
+      };
+      reader.readAsDataURL(f);
+      showToast('Photo retaken ✓');
+
+      // Step 3: 100% optimized!
+      optStep = 3;
+      setTimeout(() => {
+        // Hide tips, retake, photo upload section
+        document.getElementById('optTips').style.display = 'none';
+        document.getElementById('optBanner').style.display = 'none';
+        document.getElementById('retakeBtn').style.display = 'none';
+        document.querySelector('.opt-section').style.display = 'none';
+        document.querySelector('.photo-section').style.display = 'none';
+        document.getElementById('photoPlaceholder').style.display = 'none';
+        // Show 100% complete
+        document.getElementById('optComplete').style.display = 'block';
+        // Show a "Submit Feedback" button in the footer
+        const footer = document.getElementById('successFooter');
+        footer.style.display = 'flex';
+        footer.innerHTML = '<button class="sf-start" style="flex:1" onclick="openFeedback()">✓ Submit Visit Feedback</button>';
+        // Spawn confetti again
+        spawnConfetti();
+        // Scroll to show the 100% state
+        document.querySelector('.success-scroll').scrollTo({top: 0, behavior: 'smooth'});
+      }, 600);
+    }
+  };
+  inp.click();
+}
+
+// ── Feedback Popup ──
+function openFeedback() {
+  closeSuccess();
+  document.getElementById('feedbackOverlay').classList.add('open');
+}
+function closeFeedback() {
+  document.getElementById('feedbackOverlay').classList.remove('open');
+}
+function submitFeedback() {
+  closeFeedback();
+  showToast('Feedback submitted ✓');
+  const params = new URLSearchParams(window.location.search);
+  const storeId = params.get('store');
+  let url = 'route.html';
+  if (storeId) {
+    url += '?bookedStore=' + encodeURIComponent(storeId);
+  }
+  setTimeout(() => {
+    window.location.href = url;
+  }, 800);
+}
+
+function spawnConfetti() {
+  const header = document.getElementById('successHeader');
+  const colors = ['#22C55E','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#14B8A6'];
+  for (let i = 0; i < 24; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.top = (Math.random() * 30) + 'px';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    c.style.width = (4 + Math.random() * 4) + 'px';
+    c.style.height = (4 + Math.random() * 4) + 'px';
+    header.appendChild(c);
+  }
+  setTimeout(() => header.querySelectorAll('.confetti').forEach(el => el.remove()), 2500);
+}
+
+// Navigation back button
+document.querySelector('.back-btn').addEventListener('click', () => {
+  window.history.back();
+});
+
+updateUI();
+</script>
+<script src="popup-debug.js"></script>
+</body>
+</html>
